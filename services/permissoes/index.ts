@@ -3,6 +3,14 @@ import { temAcessoTotalModulos } from "@/lib/permissoes";
 import { prisma } from "@/lib/prisma";
 import { Modulo } from "@/prisma/generated";
 
+/**
+ * TEMPORÁRIO (teste no deploy): libera o módulo de Reservas de Salas para
+ * qualquer usuário autenticado, ignorando o vínculo de permissão no banco.
+ * Reverter para `false` (ou remover os usos abaixo) ao final do teste.
+ */
+const LIBERAR_RESERVA_SALAS_TESTE = true;
+const MODULO_RESERVA_SALAS_TESTE: Modulo = "reserva_salas" as Modulo;
+
 async function obterUsuarioSessao() {
   const session = await auth();
   if (!session?.usuario?.id) return null;
@@ -44,7 +52,21 @@ async function listarPermissoes(modulo?: string): Promise<string[]> {
     select: { nome: true },
   });
 
-  return permissoes.map((p) => p.nome);
+  const nomes = permissoes.map((p) => p.nome);
+
+  if (
+    LIBERAR_RESERVA_SALAS_TESTE &&
+    !acessoTotal &&
+    (!modulo || modulo === MODULO_RESERVA_SALAS_TESTE)
+  ) {
+    const extras = await prisma.permissao.findMany({
+      where: { modulo: MODULO_RESERVA_SALAS_TESTE },
+      select: { nome: true },
+    });
+    return Array.from(new Set([...nomes, ...extras.map((p) => p.nome)]));
+  }
+
+  return nomes;
 }
 
 async function validarPermissao(permissao: string): Promise<boolean> {
@@ -52,6 +74,10 @@ async function validarPermissao(permissao: string): Promise<boolean> {
   if (!usuario) return false;
 
   if (temAcessoTotalModulos(usuario.permissao, usuario.desenvolvedor)) {
+    return true;
+  }
+
+  if (LIBERAR_RESERVA_SALAS_TESTE && permissao.startsWith("reserva_salas.")) {
     return true;
   }
 

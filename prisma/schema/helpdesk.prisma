@@ -67,6 +67,13 @@ enum HdTipoMensagem {
   solucao
 }
 
+enum HdChaveModeloEmail {
+  chamado_aberto
+  chamado_atualizado
+  chamado_resolvido
+  acesso_solicitado
+}
+
 model HdUnidade {
   id       String  @id @default(uuid())
   codigo   String  @unique @db.VarChar(20)
@@ -97,6 +104,25 @@ model HdCategoria {
   ativo Boolean @default(true)
   chamados HdChamado[]
   @@map("hd.categorias")
+}
+
+/// Modelos de e-mail do Help Desk (abertura, atualização, resolução, solicitação de acesso).
+/// Editáveis em /configuracoes/modelos-email. Corpo com placeholders {{variavel}} substituídos no envio.
+model HdModeloEmail {
+  id              Int                @id @default(autoincrement())
+  chave           HdChaveModeloEmail @unique
+  nome            String             @db.VarChar(150)
+  descricao       String?            @db.VarChar(300)
+  assunto         String             @db.VarChar(300)
+  corpoHtml       String             @db.Text
+  ativo           Boolean            @default(true)
+  atualizadoPorId String?
+  criadoEm        DateTime           @default(now())
+  atualizadoEm    DateTime           @default(now()) @updatedAt
+
+  atualizadoPor Usuario? @relation("hdAtualizouModeloEmail", fields: [atualizadoPorId], references: [id])
+
+  @@map("hd.modelos_email")
 }
 
 model HdChamado {

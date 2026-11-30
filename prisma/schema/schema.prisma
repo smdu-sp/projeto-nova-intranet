@@ -71,6 +71,7 @@ model Usuario {
   hdPontoFocalUnidades  HdPontoFocalUnidade[]             @relation("hdPontoFocalUnidades")
   hdBeneficiarioAcesso  HdSolicitacaoAcesso[]             @relation("hdBeneficiarioAcesso")
   hdNegadorAcesso       HdSolicitacaoAcesso[]             @relation("hdNegadorAcesso")
+  hdModelosEmailAtualizados HdModeloEmail[]               @relation("hdAtualizouModeloEmail")
   permissoes    UsuarioPermissao[]
   gpImportadorCargas    GpCargaMensal[]                   @relation("gpImportadorCargas")
   gpUnidades            GpUsuarioUnidade[]                @relation("gpUsuarioUnidades")

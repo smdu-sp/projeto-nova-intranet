@@ -11,6 +11,13 @@
 export const PERMISSOES = ["DEV", "ADM", "TEC", "SUP", "PAT", "USR"] as const;
 export type Permissao = (typeof PERMISSOES)[number];
 
+/**
+ * TEMPORÁRIO (teste no deploy): libera todos os módulos do Help Desk para
+ * qualquer usuário autenticado, ignorando o cargo em `Usuario.permissao`.
+ * Reverter para `false` (ou remover os usos abaixo) ao final do teste.
+ */
+const LIBERAR_HELPDESK_TESTE = true;
+
 export type CapacidadesHelpdesk = {
   atenderChamados: boolean;
   abrirChamados: boolean;
@@ -37,36 +44,43 @@ export function getCapacidadesHelpdesk(permissao: string): CapacidadesHelpdesk {
 
 /** Catálogo de permissões e pontos focais de acesso a sistemas. */
 export function podeGerenciarAcessoSistemasHelpdesk(permissao: string): boolean {
+  if (LIBERAR_HELPDESK_TESTE) return true;
   return ["DEV", "ADM", "SUP"].includes(permissao);
 }
 
 /** Atribuir, resolver e operar chamados como técnico/supervisor. */
 export function podeAtenderChamadosHelpdesk(permissao: string): boolean {
+  if (LIBERAR_HELPDESK_TESTE) return true;
   return ["DEV", "ADM", "TEC", "SUP"].includes(permissao);
 }
 
 /** Abrir chamados (solicitante ou em nome de). */
 export function podeAbrirChamadosHelpdesk(permissao: string): boolean {
+  if (LIBERAR_HELPDESK_TESTE) return true;
   return ["DEV", "ADM", "TEC", "SUP", "USR"].includes(permissao);
 }
 
 /** Inventário, patrimônio e transferências de bens. */
 export function podeAcessarPatrimonioHelpdesk(permissao: string): boolean {
+  if (LIBERAR_HELPDESK_TESTE) return true;
   return ["DEV", "ADM", "PAT"].includes(permissao);
 }
 
 /** Cadastro de unidades de atendimento do help desk. */
 export function podeGerenciarUnidadesHelpdesk(permissao: string): boolean {
+  if (LIBERAR_HELPDESK_TESTE) return true;
   return ["DEV", "ADM", "SUP"].includes(permissao);
 }
 
 /** Cadastro de categorias de chamado e do setor para o qual cada uma é roteada. */
 export function podeGerenciarCategoriasHelpdesk(permissao: string): boolean {
+  if (LIBERAR_HELPDESK_TESTE) return true;
   return ["DEV", "ADM", "SUP"].includes(permissao);
 }
 
 /** Relatórios operacionais do help desk. */
 export function podeVerRelatoriosHelpdesk(permissao: string): boolean {
+  if (LIBERAR_HELPDESK_TESTE) return true;
   return ["DEV", "ADM", "TEC", "SUP"].includes(permissao);
 }
 

@@ -13,6 +13,7 @@ import {
   KeyRound,
   Laptop,
   LayoutDashboard,
+  Mail,
   Network,
   Package,
   Phone,
@@ -268,6 +269,12 @@ export async function NavMain() {
               <Link href="/coordenadorias">
                 <Building2 className="size-4" />
                 <span>Coordenadorias</span>
+              </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <Link href="/configuracoes/modelos-email">
+                <Mail className="size-4" />
+                <span>Modelos de E-mail</span>
               </Link>
             </SidebarMenuItem>
           </SidebarMenu>
