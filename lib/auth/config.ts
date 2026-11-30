@@ -4,6 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import type { NextAuthConfig } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { autenticarLDAP } from "@/lib/auth/ldap";
+import type { IUsuario } from "@/types/usuario";
 
 function dadosSessaoUsuario(usuario: {
   id: string;
@@ -106,7 +107,7 @@ export default {
       return token;
     },
     async session({ session, token }) {
-      if (token.usuario) session.usuario = token.usuario;
+      if (token.usuario) session.usuario = token.usuario as IUsuario;
       return session;
     },
   },

@@ -1,7 +1,7 @@
-import mariadb from "mariadb";
+import mariadb, { type Pool } from "mariadb";
 
 type GlobalComPoolSisgp = typeof globalThis & {
-  __sisgpPool?: mariadb.Pool;
+  __sisgpPool?: Pool;
 };
 
 function parseSisgpUrl(raw: string) {
@@ -22,7 +22,7 @@ export function poolSisgpDisponivel(): boolean {
   return !!process.env.SISGP_DATABASE_URL?.trim();
 }
 
-export function getPoolSisgp(): mariadb.Pool | null {
+export function getPoolSisgp(): Pool | null {
   const raw = process.env.SISGP_DATABASE_URL?.trim();
   if (!raw) return null;
 
@@ -33,7 +33,7 @@ export function getPoolSisgp(): mariadb.Pool | null {
   return g.__sisgpPool;
 }
 
-export async function querySisgp<T extends mariadb.RowDataPacket>(
+export async function querySisgp<T extends Record<string, unknown>>(
   sql: string,
   params: unknown[] = []
 ): Promise<T[]> {

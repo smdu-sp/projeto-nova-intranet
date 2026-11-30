@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { listarUsuariosPorPrefixo } from "@/lib/auth/ldap";
-import type { Permissao } from "@prisma/client";
+import type { PapelUsuario } from "@/prisma/generated";
 import { validarPermissao } from "@/services/permissoes";
 
 /**
@@ -20,7 +20,7 @@ export async function POST() {
   const temPermissao = await validarPermissao("usuarios.importar");
   if (!temPermissao) return NextResponse.json({ error: "Sem permissão" }, { status: 403 });
 
-  const regras: { prefixo: string; permissao: Permissao }[] = [
+  const regras: { prefixo: string; permissao: PapelUsuario }[] = [
     { prefixo: "D", permissao: "USR" },
     { prefixo: "X", permissao: "TEC" },
   ];

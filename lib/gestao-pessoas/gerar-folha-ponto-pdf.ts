@@ -18,10 +18,15 @@ const LARGURA_CONTEUDO = 515;
 let pdfInicializado = false;
 let brasaoPath = "";
 
+/** @types/pdfmake não declara `virtualfs`, que existe em runtime (pdfmake/js/base.js). */
+const pdfMakeComVfs = pdfMake as typeof pdfMake & {
+  virtualfs: { writeFileSync(filename: string, content: string, encoding: string): void };
+};
+
 function inicializarPdfMake() {
   if (pdfInicializado) return;
   for (const [nome, dados] of Object.entries(vfsFonts as Record<string, string>)) {
-    pdfMake.virtualfs.writeFileSync(nome, dados, "base64");
+    pdfMakeComVfs.virtualfs.writeFileSync(nome, dados, "base64");
   }
   pdfMake.setFonts({
     Roboto: {

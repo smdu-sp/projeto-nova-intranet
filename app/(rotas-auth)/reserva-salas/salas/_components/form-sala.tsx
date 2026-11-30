@@ -18,7 +18,7 @@ import type { Resolver } from "react-hook-form";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import type { Layout } from "@prisma/client";
+import type { Layout } from "@/prisma/generated";
 import { cn } from "@/lib/utils";
 
 const STEPS = [

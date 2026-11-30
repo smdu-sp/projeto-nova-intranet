@@ -54,7 +54,13 @@ async function UnidadesContent() {
 				Cadastre unidades de atendimento do help desk. O campo sala é usado na abertura de chamados.
 			</p>
 			<div className="flex flex-col max-w-sm mx-auto md:max-w-full gap-3 my-5 w-full">
-				<DataTable columns={columns} data={lista} />
+				<DataTable
+					columns={columns}
+					data={lista}
+					paginaAtual={1}
+					limitePorPagina={Math.max(lista.length, 1)}
+					totalItens={lista.length}
+				/>
 			</div>
 			<div className="absolute bottom-10 md:bottom-5 right-2 md:right-8 hover:scale-110">
 				<ModalUpdateAndCreate isUpdating={false} />

@@ -1,7 +1,7 @@
-import mariadb from "mariadb";
+import mariadb, { type Pool } from "mariadb";
 
 type GlobalComPoolSgu = typeof globalThis & {
-  __sguPool?: mariadb.Pool;
+  __sguPool?: Pool;
 };
 
 function parseSguUrl(raw: string) {
@@ -22,7 +22,7 @@ export function poolSguDisponivel(): boolean {
   return !!process.env.SGU_DATABASE_URL?.trim();
 }
 
-export function getPoolSgu(): mariadb.Pool | null {
+export function getPoolSgu(): Pool | null {
   const raw = process.env.SGU_DATABASE_URL?.trim();
   if (!raw) return null;
 
@@ -33,7 +33,7 @@ export function getPoolSgu(): mariadb.Pool | null {
   return g.__sguPool;
 }
 
-export async function querySgu<T extends mariadb.RowDataPacket>(
+export async function querySgu<T extends Record<string, unknown>>(
   sql: string,
   params: unknown[] = []
 ): Promise<T[]> {

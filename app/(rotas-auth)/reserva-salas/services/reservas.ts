@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { Layout, StatusReserva } from "@prisma/client";
+import type { Layout, StatusReserva } from "@/prisma/generated";
 
 export type ReservaResumo = {
   id: string;
