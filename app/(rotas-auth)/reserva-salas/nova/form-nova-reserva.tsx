@@ -617,7 +617,9 @@ ${dados.emailResponsavel}`;
                       onSelect={(d) => {
                         if (d) onDataChange?.(format(d, "yyyy-MM-dd"));
                       }}
-                      disabled={(date) => date < hoje}
+                      disabled={(date) =>
+                        date < hoje || date.getDay() === 0 || date.getDay() === 6
+                      }
                       locale={ptBR}
                     />
                   </div>

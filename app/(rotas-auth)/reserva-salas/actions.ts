@@ -88,6 +88,10 @@ export async function criarReserva(
   if (fim <= inicio) {
     return { erro: "O horário de término deve ser após o início." };
   }
+  const diaSemana = inicio.getDay();
+  if (diaSemana === 0 || diaSemana === 6) {
+    return { erro: "Não é possível reservar salas aos sábados ou domingos." };
+  }
   if (inicio < new Date()) {
     return { erro: "Não é possível reservar para um horário no passado." };
   }
