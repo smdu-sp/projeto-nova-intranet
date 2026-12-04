@@ -5,6 +5,17 @@ import { useState } from 'react';
 import { ColumnDef } from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cancelarReserva } from '../../actions';
 
 export type ReservaRow = {
@@ -65,33 +76,118 @@ function CelulaCancelar({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [dialogAberto, setDialogAberto] = useState(false);
+  const [motivo, setMotivo] = useState('');
   const podeCancelar =
     reserva.status !== 'CANCELADO' && new Date(reserva.fim).getTime() > Date.now();
 
+  function fecharDialog() {
+    setDialogAberto(false);
+    setMotivo('');
+    setErro(null);
+  }
+
   async function handleCancelar() {
-    if (!confirm('Deseja realmente cancelar esta reserva?')) return;
+    const motivoInformado = motivo.trim();
+    if (!motivoInformado) {
+      setErro('Informe o motivo do cancelamento.');
+      return;
+    }
+
     setErro(null);
     setLoading(true);
-    const result = await cancelarReserva(reserva.id);
+    const result = await cancelarReserva(reserva.id, motivoInformado);
     setLoading(false);
-    if (result.erro) setErro(result.erro);
-    else router.refresh();
+    if (result.erro) {
+      setErro(result.erro);
+      return;
+    }
+    fecharDialog();
+    router.refresh();
   }
 
   if (!podeCancelar) return null;
 
   return (
     <div className="flex items-center gap-2">
-      {erro && <span className="text-sm text-destructive">{erro}</span>}
       <Button
         type="button"
         variant="outline"
         size="sm"
-        onClick={handleCancelar}
-        disabled={loading}
+        onClick={() => {
+          setErro(null);
+          setMotivo('');
+          setDialogAberto(true);
+        }}
       >
-        {loading ? 'Cancelando...' : 'Cancelar'}
+        Cancelar
       </Button>
+      <Dialog
+        open={dialogAberto}
+        onOpenChange={(aberto) => {
+          if (!aberto && !loading) fecharDialog();
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Cancelar reserva</DialogTitle>
+            <DialogDescription>
+              Informe o motivo para cancelar esta reserva. A justificativa ficará registrada.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <Label htmlFor={`motivo-cancelamento-${reserva.id}`}>
+              Motivo do cancelamento *
+            </Label>
+            <Textarea
+              id={`motivo-cancelamento-${reserva.id}`}
+              placeholder="Descreva o motivo do cancelamento..."
+              value={motivo}
+              onChange={(event) => setMotivo(event.target.value)}
+              rows={3}
+              required
+              disabled={loading}
+            />
+            {erro && (
+              <p role="alert" className="text-sm text-destructive">
+                {erro}
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={fecharDialog}
+              disabled={loading}
+            >
+              Voltar
+            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span
+                  className="inline-flex"
+                  tabIndex={!motivo.trim() && !loading ? 0 : undefined}
+                >
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={handleCancelar}
+                    disabled={loading || !motivo.trim()}
+                  >
+                    {loading ? 'Cancelando...' : 'Confirmar cancelamento'}
+                  </Button>
+                </span>
+              </TooltipTrigger>
+              {!motivo.trim() && (
+                <TooltipContent>
+                  Informe o motivo do cancelamento para habilitar este botão.
+                </TooltipContent>
+              )}
+            </Tooltip>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

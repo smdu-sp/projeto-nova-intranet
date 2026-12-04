@@ -211,14 +211,14 @@ export async function cancelarReserva(
     return { erro: "Esta reserva já está cancelada." };
   }
   const temPermissao = await validarPermissao("usuarios.importar");
-  if (!temPermissao && reserva.usuarioLogin !== usuario.login) {
+  const ehSolicitante = reserva.usuarioLogin === usuario.login;
+  if (!temPermissao && !ehSolicitante) {
     return { erro: "Você só pode cancelar suas próprias reservas." };
   }
-  if (temPermissao && !motivo?.trim()) {
+  const motivoGravar = motivo?.trim();
+  if (!motivoGravar) {
     return { erro: "Informe o motivo do cancelamento." };
   }
-
-  const motivoGravar = motivo?.trim() || null;
 
   await prisma.reserva.update({
     where: { id: reservaId },

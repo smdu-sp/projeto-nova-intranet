@@ -573,7 +573,7 @@ export function AgendaAdmin() {
             <textarea
               id="motivo-cancelamento"
               className="flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-              placeholder="Descreva o motivo (obrigatório para administradores)..."
+              placeholder="Descreva o motivo do cancelamento..."
               required
               value={motivoCancelamento}
               onChange={(e) => setMotivoCancelamento(e.target.value)}
@@ -584,7 +584,15 @@ export function AgendaAdmin() {
             <Button type="button" variant="outline" onClick={fecharModalCancelar}>
               Voltar
             </Button>
-            <Button type="button" variant="destructive" disabled={cancelandoId === reservaParaCancelar?.id} onClick={confirmarCancelamento}>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={
+                cancelandoId === reservaParaCancelar?.id ||
+                !motivoCancelamento.trim()
+              }
+              onClick={confirmarCancelamento}
+            >
               {cancelandoId === reservaParaCancelar?.id ? "Cancelando..." : "Confirmar cancelamento"}
             </Button>
           </DialogFooter>
