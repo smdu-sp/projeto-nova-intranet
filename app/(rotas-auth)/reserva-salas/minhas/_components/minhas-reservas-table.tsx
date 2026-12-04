@@ -14,6 +14,7 @@ type ReservaInput = {
   fim: string | Date;
   titulo: string | null;
   layoutEscolhidoDescricao?: string | null;
+  motivoCancelamento: string | null;
 
   status: ReservaRow["status"];
 };
@@ -30,6 +31,7 @@ function toRow(r: ReservaInput): ReservaRow {
 
     titulo: r.titulo,
     layoutEscolhidoDescricao: r.layoutEscolhidoDescricao ?? null,
+    motivoCancelamento: r.motivoCancelamento,
     status: r.status,
   };
 }

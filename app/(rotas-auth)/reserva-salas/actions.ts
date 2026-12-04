@@ -227,7 +227,7 @@ export async function cancelarReserva(
       motivoCancelamento: motivoGravar,
     },
   });
-  revalidatePath("/reservas/minhas");
+  revalidatePath("/reserva-salas/minhas");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/admin");
   return {};

@@ -15,6 +15,7 @@ export type ReservaRow = {
   fim: string;
   titulo: string | null;
   layoutEscolhidoDescricao: string | null;
+  motivoCancelamento: string | null;
   status: 'SOLICITADO' | 'APROVADO' | 'CANCELADO';
 };
 
@@ -49,23 +50,35 @@ function BadgeStatus({ status }: { status: ReservaRow['status'] }) {
       </Badge>
     );
   }
-  return <Badge variant="outline">{status}</Badge>;
+  return (
+    <Badge variant="destructive" className="font-normal">
+      Cancelada
+    </Badge>
+  );
 }
 
-function CelulaCancelar({ reservaId }: { reservaId: string }) {
+function CelulaCancelar({
+  reserva,
+}: {
+  reserva: Pick<ReservaRow, 'id' | 'status' | 'fim'>;
+}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const podeCancelar =
+    reserva.status !== 'CANCELADO' && new Date(reserva.fim).getTime() > Date.now();
 
   async function handleCancelar() {
     if (!confirm('Deseja realmente cancelar esta reserva?')) return;
     setErro(null);
     setLoading(true);
-    const result = await cancelarReserva(reservaId);
+    const result = await cancelarReserva(reserva.id);
     setLoading(false);
     if (result.erro) setErro(result.erro);
     else router.refresh();
   }
+
+  if (!podeCancelar) return null;
 
   return (
     <div className="flex items-center gap-2">
@@ -122,12 +135,20 @@ export const columns: ColumnDef<ReservaRow>[] = [
     cell: ({ row }) => row.original.layoutEscolhidoDescricao ?? '—',
   },
   {
+    accessorKey: 'motivoCancelamento',
+    header: 'Motivo do cancelamento',
+    cell: ({ row }) =>
+      row.original.status === 'CANCELADO'
+        ? row.original.motivoCancelamento?.trim() || '—'
+        : '—',
+  },
+  {
     accessorKey: 'id',
     id: 'acoes',
     header: () => <p className="text-center">Ações</p>,
     cell: ({ row }) => (
       <div className="flex justify-center">
-        <CelulaCancelar reservaId={row.original.id} />
+        <CelulaCancelar reserva={row.original} />
       </div>
     ),
   },
