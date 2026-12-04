@@ -4,6 +4,7 @@ import { PrismaClient } from "./generated";
 
 const adapter = new PrismaMariaDb({
   host: process.env.DATABASE_HOST,
+  port: process.env.DATABASE_PORT ? Number(process.env.DATABASE_PORT) : undefined,
   user: process.env.DATABASE_USER,
   password: process.env.DATABASE_PASSWORD,
   database: process.env.DATABASE_NAME,
@@ -14,17 +15,17 @@ const prisma = new PrismaClient({ adapter });
 
 async function main() {
   await prisma.usuario.upsert({
-    where: { login: "x601934" },
+    where: { login: "d927014" },
     update: {
-      email: "braliotti@prefeitura.sp.gov.br",
+      email: "vmabreu@prefeitura.sp.gov.br",
       desenvolvedor: true,
       permissao: "DEV",
       nome: "Victor Alexander Menezes de Abreu",
     },
     create: {
-      login: "x601934",
+      login: "d927014",
       nome: "Victor Alexander Menezes de Abreu",
-      email: "braliotti@prefeitura.sp.gov.br",
+      email: "vmabreu@prefeitura.sp.gov.br",
       desenvolvedor: true,
       permissao: "DEV",
     },
