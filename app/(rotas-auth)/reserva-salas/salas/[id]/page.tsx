@@ -57,7 +57,7 @@ export default async function FormularioSalas({
               ? "nova"
               : String(sala?.id ?? "edit")
           }
-          sala={sala}
+          sala={sala ?? undefined}
           isUpdating={!!sala}
           className="space-y-6"
         />

@@ -88,6 +88,10 @@ export async function criarReserva(
   if (fim <= inicio) {
     return { erro: "O horário de término deve ser após o início." };
   }
+  const diaSemana = inicio.getDay();
+  if (diaSemana === 0 || diaSemana === 6) {
+    return { erro: "Não é possível reservar salas aos sábados ou domingos." };
+  }
   if (inicio < new Date()) {
     return { erro: "Não é possível reservar para um horário no passado." };
   }
@@ -101,12 +105,18 @@ export async function criarReserva(
     where: { id: salaId, ativo: true },
     select: {
       id: true,
+      lotacao: true,
       layout: true,
       layoutFotos: { select: { id: true, descricao: true } },
     },
   });
   if (!salaReserva) {
     return { erro: "Sala inválida ou inativa." };
+  }
+  if (salaReserva.lotacao !== null && numeroParticipantes > salaReserva.lotacao) {
+    return {
+      erro: `A sala selecionada comporta no máximo ${salaReserva.lotacao} participantes.`,
+    };
   }
 
   let salaLayoutFotoId: string | null = null;
@@ -201,14 +211,14 @@ export async function cancelarReserva(
     return { erro: "Esta reserva já está cancelada." };
   }
   const temPermissao = await validarPermissao("usuarios.importar");
-  if (!temPermissao && reserva.usuarioLogin !== usuario.login) {
+  const ehSolicitante = reserva.usuarioLogin === usuario.login;
+  if (!temPermissao && !ehSolicitante) {
     return { erro: "Você só pode cancelar suas próprias reservas." };
   }
-  if (temPermissao && !motivo?.trim()) {
+  const motivoGravar = motivo?.trim();
+  if (!motivoGravar) {
     return { erro: "Informe o motivo do cancelamento." };
   }
-
-  const motivoGravar = motivo?.trim() || null;
 
   await prisma.reserva.update({
     where: { id: reservaId },
@@ -217,7 +227,7 @@ export async function cancelarReserva(
       motivoCancelamento: motivoGravar,
     },
   });
-  revalidatePath("/reservas/minhas");
+  revalidatePath("/reserva-salas/minhas");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/admin");
   return {};

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import type { Layout } from "@prisma/client";
+import type { Layout } from "@/prisma/generated";
 import { isCaminhoUploadSalaSeguro, removerArquivoLayoutImagem } from "@/lib/sala-layout-imagem";
 import { validarPermissao } from "@/services/permissoes";
 

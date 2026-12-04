@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { Layout, StatusReserva } from "@prisma/client";
+import type { Layout, StatusReserva } from "@/prisma/generated";
 
 export type ReservaResumo = {
   id: string;
@@ -77,7 +77,6 @@ export async function listarMinhasReservas(
     where: {
       usuarioLogin,
       fim: { gte: agora },
-      status: { not: "CANCELADO" },
     },
     include: { sala: true, coordenadoria: true },
     orderBy: { inicio: "asc" },
@@ -93,6 +92,7 @@ export async function listarMinhasReservas(
     criadoEm: r.criadoEm,
     layoutEscolhidoDescricao: r.layoutEscolhidoDescricao ?? null,
     status: r.status,
+    motivoCancelamento: r.motivoCancelamento ?? null,
   }));
 }
 

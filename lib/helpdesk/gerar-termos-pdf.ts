@@ -1,7 +1,7 @@
 import { join } from "path";
 import pdfMake from "pdfmake";
 import vfsFonts from "pdfmake/build/vfs_fonts";
-import type { Content, TDocumentDefinitions } from "pdfmake/interfaces";
+import type { Content, TableCell, TDocumentDefinitions } from "pdfmake/interfaces";
 import {
   LAYOUT,
   linhasVaziasBens2,
@@ -15,10 +15,15 @@ import type { TermoPayload } from "./termos-types";
 let pdfInicializado = false;
 let brasaoPath = "";
 
+/** @types/pdfmake não declara `virtualfs`, que existe em runtime (pdfmake/js/base.js). */
+const pdfMakeComVfs = pdfMake as typeof pdfMake & {
+  virtualfs: { writeFileSync(filename: string, content: string, encoding: string): void };
+};
+
 function inicializarPdfMake() {
   if (pdfInicializado) return;
   for (const [nome, dados] of Object.entries(vfsFonts as Record<string, string>)) {
-    pdfMake.virtualfs.writeFileSync(nome, dados, "base64");
+    pdfMakeComVfs.virtualfs.writeFileSync(nome, dados, "base64");
   }
   pdfMake.setFonts({
     Roboto: {
@@ -83,7 +88,7 @@ function cabecalhoPdf(): Content {
   };
 }
 
-function celula(texto: string, opts: { bold?: boolean; alignment?: "left" | "center"; fillColor?: string } = {}) {
+function celula(texto: string, opts: { bold?: boolean; alignment?: "left" | "center"; fillColor?: string } = {}): TableCell {
   return {
     text: texto,
     bold: opts.bold,
@@ -177,7 +182,7 @@ function tabela2ColunasPdf(bloco: Extract<BlocoTermo, { tipo: "tabela-2colunas" 
 }
 
 function tabelaAssinaturasPdf(bloco: Extract<BlocoTermo, { tipo: "tabela-assinaturas" }>): Content {
-  function coluna(rotulo: string) {
+  function coluna(rotulo: string): Content {
     return {
       stack: [
         { canvas: [{ type: "line", x1: 0, y1: 10, x2: 230, y2: 10, lineWidth: 0.5, lineColor: "#000000" }] },
@@ -212,8 +217,7 @@ function renderBlocoPdf(bloco: BlocoTermo): Content {
       const largura = 595 - 2 * LAYOUT.margemPaginaPt;
       return {
         absolutePosition: { x: LAYOUT.margemPaginaPt, y },
-        width: largura,
-        stack: bloco.blocos.map(renderBlocoPdf),
+        columns: [{ width: largura, stack: bloco.blocos.map(renderBlocoPdf) }],
       };
     }
   }

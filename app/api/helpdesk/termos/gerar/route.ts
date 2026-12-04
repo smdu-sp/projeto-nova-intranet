@@ -76,6 +76,7 @@ function parsePayload(body: Record<string, unknown>): { payload?: TermoPayload; 
         nomeSignatario: texto(body.nomeSignatario, 120),
         cargoSignatario: texto(body.cargoSignatario, 80),
         setorSignatario: texto(body.setorSignatario, 120),
+        rfSignatario: texto(body.rfSignatario, 30),
         destinatario: texto(body.destinatario, 200) || "administrador - Condomínio Edifício Martinelli",
       },
     };

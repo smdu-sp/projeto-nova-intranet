@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo } from "react";
 
 import { useSession } from "next-auth/react";
 
-import { useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 
@@ -15,22 +15,28 @@ import { Label } from "@/components/ui/label";
 import DataTable from "@/components/data-table";
 
 import { getColumns, type UsuarioRow } from "./_components/columns";
-import { validarPermissao } from "@/services/permissoes";
 
 type CoordenadoriaOption = {
   id: string;
   nome: string;
 };
 
-export default async function UsuariosAdminPage() {
+export default function UsuariosAdminPage() {
   const { data: session } = useSession();
-  const temPermissao = await validarPermissao("usuarios.importar");
+
+  const router = useRouter();
+
+  const pathname = usePathname();
 
   const searchParams = useSearchParams();
 
   const pagina = Number(searchParams.get("pagina")) || 1;
 
   const limite = Number(searchParams.get("limite")) || 10;
+
+  const busca = searchParams.get("busca") ?? "";
+
+  const [buscaInput, setBuscaInput] = useState(busca);
 
   const [login, setLogin] = useState("");
 
@@ -61,9 +67,14 @@ export default async function UsuariosAdminPage() {
 
   async function carregarUsuarios() {
     try {
-      const res = await fetch(
-        `/api/usuarios?pagina=${pagina}&limite=${limite}`,
-      );
+      const params = new URLSearchParams({
+        pagina: String(pagina),
+        limite: String(limite),
+      });
+
+      if (busca) params.set("busca", busca);
+
+      const res = await fetch(`/api/usuarios?${params.toString()}`);
 
       if (res.ok) {
         const data = await res.json();
@@ -94,12 +105,29 @@ export default async function UsuariosAdminPage() {
   }
 
   useEffect(() => {
-    if (session && temPermissao) {
+    if (session) {
       carregarUsuarios();
 
       carregarCoordenadorias();
     }
-  }, [session, temPermissao, pagina, limite]);
+  }, [session, pagina, limite, busca]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (buscaInput === busca) return;
+
+      const params = new URLSearchParams(searchParams.toString());
+
+      if (buscaInput) params.set("busca", buscaInput);
+      else params.delete("busca");
+
+      params.set("pagina", "1");
+
+      router.push(`${pathname}?${params.toString()}`);
+    }, 400);
+
+    return () => clearTimeout(timeout);
+  }, [buscaInput]);
 
   async function alterarCoordenadoria(
     usuarioId: string,
@@ -205,6 +233,18 @@ export default async function UsuariosAdminPage() {
       </p>
 
       <div className="flex flex-col max-w-sm mx-auto md:max-w-full gap-3 my-5 w-full">
+        <div className="space-y-2 max-w-sm">
+          <Label htmlFor="busca">Buscar por nome ou login de rede</Label>
+
+          <Input
+            id="busca"
+            value={buscaInput}
+            onChange={(e) => setBuscaInput(e.target.value)}
+            placeholder="Nome ou login"
+            className="w-full"
+          />
+        </div>
+
         <div className="flex flex-wrap items-end gap-3">
           <div className="space-y-2 flex-1 min-w-[200px]">
             <Label htmlFor="login">Login de rede</Label>

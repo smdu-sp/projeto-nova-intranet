@@ -77,19 +77,21 @@ export function ProximosEventos() {
 
   async function confirmarCancelamento() {
     if (!reservaParaCancelar) return;
+    const motivo = motivoCancelamento.trim();
+    if (!motivo) {
+      toast.error("Informe o motivo do cancelamento.");
+      return;
+    }
     setCancelandoId(reservaParaCancelar.id);
-    const result = await cancelarReserva(
-      reservaParaCancelar.id,
-      motivoCancelamento.trim() || undefined
-    );
+    const result = await cancelarReserva(reservaParaCancelar.id, motivo);
     setCancelandoId(null);
-    fecharModalCancelar();
     if (result.erro) {
       toast.error("Erro ao cancelar", { description: result.erro });
-    } else {
-      toast.success("Reserva cancelada.");
-      carregarProximos();
+      return;
     }
+    fecharModalCancelar();
+    toast.success("Reserva cancelada.");
+    carregarProximos();
   }
 
   return (
@@ -181,7 +183,7 @@ export function ProximosEventos() {
             <DialogTitle>Cancelar reserva</DialogTitle>
             <DialogDescription>
               Tem certeza que deseja cancelar a reserva &quot;{reservaParaCancelar?.titulo}&quot;?
-              Informe o motivo do cancelamento (opcional).
+              Informe o motivo obrigatório do cancelamento.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2 py-2">
@@ -193,6 +195,8 @@ export function ProximosEventos() {
               value={motivoCancelamento}
               onChange={(e) => setMotivoCancelamento(e.target.value)}
               rows={3}
+              required
+              disabled={cancelandoId === reservaParaCancelar?.id}
             />
           </div>
           <DialogFooter className="gap-2 sm:gap-0">
@@ -202,7 +206,10 @@ export function ProximosEventos() {
             <Button
               type="button"
               variant="destructive"
-              disabled={cancelandoId === reservaParaCancelar?.id}
+              disabled={
+                cancelandoId === reservaParaCancelar?.id ||
+                !motivoCancelamento.trim()
+              }
               onClick={confirmarCancelamento}
             >
               {cancelandoId === reservaParaCancelar?.id ? "Cancelando..." : "Confirmar cancelamento"}

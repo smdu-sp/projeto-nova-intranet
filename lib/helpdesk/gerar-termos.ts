@@ -145,7 +145,7 @@ function cell(
   return new TableCell({
     width: opts.width ? { size: opts.width, type: WidthType.PERCENTAGE } : undefined,
     borders: BORDA_TABELA,
-    shading: opts.shade ? { fill: "D9D9D9", val: ShadingType.CLEAR, color: "auto" } : undefined,
+    shading: opts.shade ? { fill: "D9D9D9", type: ShadingType.CLEAR, color: "auto" } : undefined,
     children: paragraphs,
   });
 }

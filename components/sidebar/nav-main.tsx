@@ -13,9 +13,11 @@ import {
   KeyRound,
   Laptop,
   LayoutDashboard,
+  Mail,
   Network,
   Package,
   Phone,
+  ShieldCheck,
   TicketCheck,
   Users,
   UsersRound,
@@ -217,6 +219,12 @@ export async function NavMain() {
             </Link>
           </SidebarMenuItem>
           <SidebarMenuItem>
+            <Link href="/cipa">
+              <ShieldCheck className="size-4" />
+              <span>CIPA</span>
+            </Link>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
             <Link href="/reserva-salas">
               <CalendarSearch className="size-4" />
               <span>Reservas de Salas</span>
@@ -261,6 +269,12 @@ export async function NavMain() {
               <Link href="/coordenadorias">
                 <Building2 className="size-4" />
                 <span>Coordenadorias</span>
+              </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <Link href="/configuracoes/modelos-email">
+                <Mail className="size-4" />
+                <span>Modelos de E-mail</span>
               </Link>
             </SidebarMenuItem>
           </SidebarMenu>

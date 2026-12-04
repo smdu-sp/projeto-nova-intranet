@@ -1,6 +1,7 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
+import { GerenciarPermissoesUsuario } from './gerenciar-permissoes';
 
 export type UsuarioRow = {
   id: string;
@@ -68,6 +69,16 @@ export function getColumns(
             </option>
           ))}
         </select>
+      ),
+    },
+    {
+      accessorKey: 'permissoes',
+      header: 'Permissões',
+      cell: ({ row }) => (
+        <GerenciarPermissoesUsuario
+          usuarioId={row.original.id}
+          nome={row.original.nome}
+        />
       ),
     },
   ];

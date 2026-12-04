@@ -19,7 +19,7 @@ export async function MinhasReservasContent({ usuarioLogin }: MinhasReservasCont
           </Link>
         </p>
       ) : (
-        <MinhasReservasTable reservas={reservas} />
+        <MinhasReservasTable reservas={reservas} totalItens={reservas.length} />
       )}
     </div>
   );
