@@ -13,6 +13,7 @@ export type ReservaResumo = {
   /** Tipo de layout móvel escolhido na reserva, se houver. */
   layoutEscolhidoDescricao: string | null;
   status: StatusReserva;
+  motivoCancelamento: string | null;
 };
 
 export type SalaLayoutFotoOption = {
