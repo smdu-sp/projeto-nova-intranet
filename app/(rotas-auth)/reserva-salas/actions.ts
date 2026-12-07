@@ -12,6 +12,35 @@ export type CriarReservaState = {
   sucesso?: boolean;
 };
 
+/**
+ * "Agora" em horário de Brasília, construído com o mesmo construtor local
+ * usado para `inicio`/`fim` (new Date(ano, mes, dia, h, m)). Isso evita que a
+ * comparação dependa do fuso horário configurado no servidor: se usássemos
+ * `new Date()` puro, um servidor rodando em UTC trataria horários ainda
+ * futuros em São Paulo (UTC-3) como se já tivessem passado.
+ */
+function agoraEmBrasiliaComoDataLocal(): Date {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const v = Object.fromEntries(partes.map(({ type, value }) => [type, value]));
+  return new Date(
+    Number(v.year),
+    Number(v.month) - 1,
+    Number(v.day),
+    Number(v.hour),
+    Number(v.minute),
+    Number(v.second),
+  );
+}
+
 export async function criarReserva(
   _prev: CriarReservaState,
   formData: FormData
@@ -92,7 +121,7 @@ export async function criarReserva(
   if (diaSemana === 0 || diaSemana === 6) {
     return { erro: "Não é possível reservar salas aos sábados ou domingos." };
   }
-  if (inicio < new Date()) {
+  if (inicio < agoraEmBrasiliaComoDataLocal()) {
     return { erro: "Não é possível reservar para um horário no passado." };
   }
 
