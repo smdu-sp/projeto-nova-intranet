@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { validarPermissao } from "@/services/permissoes";
+import { dataBrasiliaParaUtc } from "@/lib/reserva-salas/tempo";
 
 /** GET: lista reservas de uma sala em um dia (horário do prédio 9h–19h). */
 export async function GET(request: NextRequest) {
@@ -27,8 +28,8 @@ export async function GET(request: NextRequest) {
 
 
   let isAdmin = await validarPermissao("usuarios.importar");
-  const inicioDia = new Date(y, m - 1, d, 9, 0, 0);
-  const fimDia = new Date(y, m - 1, d, 19, 0, 0);
+  const inicioDia = dataBrasiliaParaUtc(y, m, d, 9, 0);
+  const fimDia = dataBrasiliaParaUtc(y, m, d, 19, 0);
 
   const reservas = await prisma.reserva.findMany({
     where: {

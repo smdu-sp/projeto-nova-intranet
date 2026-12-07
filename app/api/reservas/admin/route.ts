@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { validarPermissao } from "@/services/permissoes";
+import { dataBrasiliaParaUtc } from "@/lib/reserva-salas/tempo";
 
 /** GET: lista todas as salas ativas e reservas do dia (9h–19h) para painel admin. Apenas ADM/DEV. */
 export async function GET(request: NextRequest) {
@@ -26,8 +27,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Data inválida" }, { status: 400 });
   }
 
-  const inicioDia = new Date(y, m - 1, d, 9, 0, 0);
-  const fimDia = new Date(y, m - 1, d, 19, 0, 0);
+  const inicioDia = dataBrasiliaParaUtc(y, m, d, 9, 0);
+  const fimDia = dataBrasiliaParaUtc(y, m, d, 19, 0);
 
   const [salas, reservas] = await Promise.all([
     prisma.salaReserva.findMany({

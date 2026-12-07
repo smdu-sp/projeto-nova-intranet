@@ -6,40 +6,12 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth/";
 import { existeConflito } from "./services/reservas";
 import { validarPermissao } from "@/services/permissoes";
+import { dataBrasiliaParaUtc } from "@/lib/reserva-salas/tempo";
 
 export type CriarReservaState = {
   erro?: string;
   sucesso?: boolean;
 };
-
-/**
- * "Agora" em horário de Brasília, construído com o mesmo construtor local
- * usado para `inicio`/`fim` (new Date(ano, mes, dia, h, m)). Isso evita que a
- * comparação dependa do fuso horário configurado no servidor: se usássemos
- * `new Date()` puro, um servidor rodando em UTC trataria horários ainda
- * futuros em São Paulo (UTC-3) como se já tivessem passado.
- */
-function agoraEmBrasiliaComoDataLocal(): Date {
-  const partes = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(new Date());
-  const v = Object.fromEntries(partes.map(({ type, value }) => [type, value]));
-  return new Date(
-    Number(v.year),
-    Number(v.month) - 1,
-    Number(v.day),
-    Number(v.hour),
-    Number(v.minute),
-    Number(v.second),
-  );
-}
 
 export async function criarReserva(
   _prev: CriarReservaState,
@@ -111,17 +83,17 @@ export async function criarReserva(
   const [ano, mes, dia] = dataStr.split("-").map(Number);
   const [hi, mi] = horaInicio.split(":").map(Number);
   const [hf, mf] = horaFim.split(":").map(Number);
-  const inicio = new Date(ano, mes - 1, dia, hi, mi, 0);
-  const fim = new Date(ano, mes - 1, dia, hf, mf, 0);
+  const inicio = dataBrasiliaParaUtc(ano, mes, dia, hi, mi);
+  const fim = dataBrasiliaParaUtc(ano, mes, dia, hf, mf);
 
   if (fim <= inicio) {
     return { erro: "O horário de término deve ser após o início." };
   }
-  const diaSemana = inicio.getDay();
+  const diaSemana = new Date(ano, mes - 1, dia).getDay();
   if (diaSemana === 0 || diaSemana === 6) {
     return { erro: "Não é possível reservar salas aos sábados ou domingos." };
   }
-  if (inicio < agoraEmBrasiliaComoDataLocal()) {
+  if (inicio < new Date()) {
     return { erro: "Não é possível reservar para um horário no passado." };
   }
 
