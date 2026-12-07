@@ -19,9 +19,11 @@ export default async function SalasPage({
     redirect("/login");
   }
 
-  const isAdmin = await validarPermissao("usuarios.importar");
+  const temPermissao = await validarPermissao(
+    "reserva_salas.salas_reserva.visualizar",
+  );
 
-  if (!isAdmin) {
+  if (!temPermissao) {
     redirect("/reserva-salas");
   }
 

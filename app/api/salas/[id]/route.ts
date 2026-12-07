@@ -61,7 +61,9 @@ export async function PATCH(
   if (!session?.user) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   }
-  const temPermissao = await validarPermissao("usuarios.importar");
+  const temPermissao = await validarPermissao(
+    "reserva_salas.salas_reserva.editar",
+  );
   if (!temPermissao) return NextResponse.json({ error: "Sem permissão" }, { status: 403 });
   const { id } = await params;
   if (!id) {

@@ -11,7 +11,7 @@ export const abasReservaSalas: IAba[] = [
     url: "/reserva-salas/salas",
     titulo: "Salas",
     descricao: "Visualize as salas disponíveis.",
-    permissao: "usuarios.importar",
+    permissao: "reserva_salas.salas_reserva.visualizar",
   },
   {
     url: "/reserva-salas/agenda",
