@@ -127,18 +127,19 @@ async function uploadAnexosChamado(
 // ─── Helpers & shared styles ────────────────────────────────────────────────
 
 const CARD_STYLE: React.CSSProperties = {
-  background: '#fff',
-  border: '1px solid #E8EBF1',
+  background: 'var(--card)',
+  color: 'var(--card-foreground)',
+  border: '1px solid var(--border)',
   borderRadius: 14,
   boxShadow: '0 1px 3px rgba(20,30,55,0.04)',
   padding: 20,
 };
 
 const TABLE_TH: React.CSSProperties = {
-  background: '#FAFBFD',
+  background: 'var(--muted)',
   fontSize: 11,
   fontWeight: 700,
-  color: '#7A8499',
+  color: 'var(--muted-foreground)',
   textTransform: 'uppercase',
   letterSpacing: '0.06em',
   padding: '10px 14px',
@@ -146,8 +147,8 @@ const TABLE_TH: React.CSSProperties = {
 };
 
 const BTN_PRIMARY: React.CSSProperties = {
-  background: '#0A328D',
-  color: '#fff',
+  background: 'var(--primary)',
+  color: 'var(--primary-foreground)',
   border: 'none',
   borderRadius: 10,
   padding: '8px 18px',
@@ -161,8 +162,8 @@ const BTN_PRIMARY: React.CSSProperties = {
 
 const BTN_GHOST: React.CSSProperties = {
   background: 'transparent',
-  color: '#4A5468',
-  border: '1px solid #E8EBF1',
+  color: 'var(--foreground)',
+  border: '1px solid var(--border)',
   borderRadius: 10,
   padding: '8px 16px',
   fontWeight: 500,
@@ -174,12 +175,12 @@ const BTN_GHOST: React.CSSProperties = {
 };
 
 const INPUT_STYLE: React.CSSProperties = {
-  border: '1px solid #E8EBF1',
+  border: '1px solid var(--input)',
   borderRadius: 10,
   padding: '8px 12px',
   fontSize: 14,
-  color: '#1B2336',
-  background: '#fff',
+  color: 'var(--foreground)',
+  background: 'var(--background)',
   outline: 'none',
   width: '100%',
 };
@@ -311,19 +312,19 @@ function UsuarioInfoPopover({ usuario, unidade }: { usuario: Usuario; unidade?: 
             }} />
             <div style={{
               position: 'absolute', top: 'calc(100% + 5px)', left: -8, zIndex: 200,
-              minWidth: 300, maxWidth: 360, background: '#fff', border: '1px solid #D0D5DD',
+              minWidth: 300, maxWidth: 360, background: 'var(--card)', color: 'var(--card-foreground)', border: '1px solid var(--border)',
               borderRadius: 6, boxShadow: '0 4px 14px rgba(20,30,55,0.14)',
               padding: 12, display: 'flex', gap: 12,
             }}>
               <div style={{
                 width: 48, height: 48, borderRadius: 4, background: '#D4B896',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 15, fontWeight: 700, color: '#4A5468', flexShrink: 0,
+                fontSize: 15, fontWeight: 700, color: 'var(--muted-foreground)', flexShrink: 0,
               }}>
                 {iniciais(usuario.nome)}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: 13, color: '#1B2336', marginBottom: 8, lineHeight: 1.35 }}>
+                <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--foreground)', marginBottom: 8, lineHeight: 1.35 }}>
                   {usuario.nome}
                 </div>
                 <UsuarioInfoLinha tipo="email" texto={usuario.email} href={`mailto:${usuario.email}`} />
@@ -341,9 +342,9 @@ function UsuarioInfoPopover({ usuario, unidade }: { usuario: Usuario; unidade?: 
 function KpiCard({ label, value, cor, sub }: { label: string; value: number | string; cor: string; sub?: string }) {
   return (
     <div style={{ ...CARD_STYLE, borderLeft: `5px solid ${cor}`, padding: '16px 20px' }}>
-      <div style={{ fontSize: 12, color: '#7A8499', fontWeight: 500, marginBottom: 4 }}>{label}</div>
-      <div style={{ fontSize: 28, fontWeight: 800, color: '#1B2336', lineHeight: 1 }}>{value}</div>
-      {sub && <div style={{ fontSize: 11, color: '#7A8499', marginTop: 4 }}>{sub}</div>}
+      <div style={{ fontSize: 12, color: 'var(--muted-foreground)', fontWeight: 500, marginBottom: 4 }}>{label}</div>
+      <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--foreground)', lineHeight: 1 }}>{value}</div>
+      {sub && <div style={{ fontSize: 11, color: 'var(--muted-foreground)', marginTop: 4 }}>{sub}</div>}
     </div>
   );
 }
@@ -351,7 +352,7 @@ function KpiCard({ label, value, cor, sub }: { label: string; value: number | st
 function SearchInput({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <div style={{ position: 'relative', flex: 1, minWidth: 200 }}>
-      <svg style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', opacity: 0.4 }} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1B2336" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <svg style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', opacity: 0.4 }} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--foreground)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
       <input
         style={{ ...INPUT_STYLE, paddingLeft: 32 }}
         value={value}
@@ -417,7 +418,7 @@ export function AutocompleteInput<T>({
       {open && filtered.length > 0 && (
         <div style={{
           position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 100,
-          background: '#fff', border: '1px solid #E8EBF1', borderRadius: 10,
+          background: 'var(--card)', color: 'var(--card-foreground)', border: '1px solid var(--border)', borderRadius: 10,
           boxShadow: '0 4px 16px rgba(20,30,55,0.10)', marginTop: 4, maxHeight: 220, overflowY: 'auto',
         }}>
           {filtered.map(item => (
@@ -426,10 +427,10 @@ export function AutocompleteInput<T>({
               onMouseDown={() => handleSelect(item)}
               style={{
                 padding: '9px 14px', fontSize: 13, cursor: 'pointer',
-                borderBottom: '1px solid #F2F4F8',
+                borderBottom: '1px solid var(--border)',
               }}
-              onMouseEnter={e => (e.currentTarget.style.background = '#F4F5F9')}
-              onMouseLeave={e => (e.currentTarget.style.background = '#fff')}
+              onMouseEnter={e => (e.currentTarget.style.background = 'var(--muted)')}
+              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
             >
               {renderItem ? renderItem(item) : getLabel(item)}
             </div>
@@ -455,8 +456,8 @@ function ActorTag({
   return (
     <span style={{
       display: 'inline-flex', alignItems: 'center', gap: 6,
-      background: '#F2F4F8', border: '1px solid #E8EBF1', borderRadius: 6,
-      padding: '4px 6px 4px 4px', fontSize: 12, fontWeight: 600, color: '#1B2336',
+      background: 'var(--muted)', border: '1px solid var(--border)', borderRadius: 6,
+      padding: '4px 6px 4px 4px', fontSize: 12, fontWeight: 600, color: 'var(--foreground)',
       maxWidth: '100%',
     }}>
       <Avatar nome={nome} size={20} bg="#7A8499" />
@@ -470,8 +471,8 @@ function ActorTag({
           aria-label={`Remover ${nome}`}
           style={{
             width: 20, height: 20, border: 'none', borderRadius: 4,
-            background: disabled ? 'transparent' : '#E8EBF1',
-            color: disabled ? '#C5CDDB' : '#4A5468',
+            background: disabled ? 'transparent' : 'var(--accent)',
+            color: disabled ? 'var(--muted-foreground)' : 'var(--foreground)',
             cursor: disabled ? 'not-allowed' : 'pointer',
             fontSize: 15, fontWeight: 700, lineHeight: 1, padding: 0, flexShrink: 0,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -538,8 +539,8 @@ function CampoAtores({
       </div>
       <div style={{
         display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center',
-        minHeight: 38, padding: '6px 8px', border: '1px solid #E8EBF1', borderRadius: 8,
-        background: disabled ? '#FAFBFD' : '#fff',
+        minHeight: 38, padding: '6px 8px', border: '1px solid var(--input)', borderRadius: 8,
+        background: disabled ? 'var(--muted)' : 'var(--background)',
       }}>
         {ids.map(id => {
           const u = usuarioPorId(id);
@@ -707,16 +708,16 @@ function SecaoAtoresChamado({
           background: 'none', border: 'none', cursor: 'pointer', padding: 0, marginBottom: aberto ? 14 : 0,
         }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontWeight: 700, fontSize: 14, color: '#1B2336' }}>Atores</span>
+          <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--foreground)' }}>Atores</span>
           <span style={{
-            background: '#0A328D', color: '#fff', fontSize: 11, fontWeight: 700,
+            background: 'var(--primary)', color: 'var(--primary-foreground)', fontSize: 11, fontWeight: 700,
             borderRadius: 10, padding: '1px 7px', minWidth: 20, textAlign: 'center',
           }}>
             {totalAtores}
           </span>
-          {salvando && <span style={{ fontSize: 11, color: '#7A8499' }}>Salvando...</span>}
+          {salvando && <span style={{ fontSize: 11, color: 'var(--muted-foreground)' }}>Salvando...</span>}
         </div>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7A8499" strokeWidth="2"
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted-foreground)" strokeWidth="2"
           style={{ transform: aberto ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}>
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -730,7 +731,7 @@ function SecaoAtoresChamado({
             </div>
           )}
           {!editavel && isClosed && (
-            <div style={{ fontSize: 12, color: '#7A8499', marginBottom: 10 }}>
+            <div style={{ fontSize: 12, color: 'var(--muted-foreground)', marginBottom: 10 }}>
               Chamado fechado — atores não podem ser alterados.
             </div>
           )}
@@ -749,8 +750,8 @@ function SecaoAtoresChamado({
           />
 
           {telefone && (
-            <div style={{ fontSize: 12, color: '#7A8499', marginTop: -8, marginBottom: 12, paddingLeft: 2 }}>
-              Telefone: <span style={{ fontWeight: 600, color: '#4A5468' }}>{telefone}</span>
+            <div style={{ fontSize: 12, color: 'var(--muted-foreground)', marginTop: -8, marginBottom: 12, paddingLeft: 2 }}>
+              Telefone: <span style={{ fontWeight: 600, color: 'var(--foreground)' }}>{telefone}</span>
             </div>
           )}
 
@@ -786,8 +787,8 @@ function SecaoAtoresChamado({
                   ...BTN_GHOST,
                   padding: '3px 10px',
                   fontSize: 11,
-                  color: jaAtribuidoAMim ? '#7A8499' : '#0A328D',
-                  borderColor: jaAtribuidoAMim ? '#E8EBF1' : '#0A328D',
+                  color: jaAtribuidoAMim ? 'var(--muted-foreground)' : 'var(--primary)',
+                  borderColor: jaAtribuidoAMim ? 'var(--border)' : 'var(--primary)',
                   opacity: salvando ? 0.6 : 1,
                   whiteSpace: 'nowrap',
                 }}
@@ -906,19 +907,19 @@ export function HdApp({ initialView = 'dashboard', initialId, initialArea, initi
   };
 
   if (loading) return (
-    <div style={{ minHeight: '100%', background: '#F4F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, system-ui, sans-serif', color: '#7A8499', fontSize: 15 }}>
+    <div style={{ minHeight: '100%', background: 'var(--background)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, system-ui, sans-serif', color: 'var(--muted-foreground)', fontSize: 15 }}>
       Carregando chamados...
     </div>
   );
 
   if (erroApi) return (
-    <div style={{ minHeight: '100%', background: '#F4F5F9', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, system-ui, sans-serif', color: '#C0392B', fontSize: 15 }}>
+    <div style={{ minHeight: '100%', background: 'var(--background)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Inter, system-ui, sans-serif', color: '#C0392B', fontSize: 15 }}>
       Erro ao carregar dados: {erroApi}
     </div>
   );
 
   return (
-    <div style={{ minHeight: '100%', background: '#F4F5F9', fontFamily: 'Inter, system-ui, sans-serif', color: '#1B2336' }}>
+    <div style={{ minHeight: '100%', background: 'var(--background)', color: 'var(--foreground)', fontFamily: 'Inter, system-ui, sans-serif' }}>
       {view === 'dashboard' && <ViewDashboard {...viewProps} />}
       {view === 'chamados' && <ViewChamados {...viewProps} />}
       {view === 'chamado-detalhe' && <ViewChamadoDetalhe {...viewProps} />}
@@ -993,8 +994,8 @@ function PageHeader({ title, sub, action }: { title: string; sub?: string; actio
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
       <div>
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: '#1B2336', margin: 0 }}>{title}</h1>
-        {sub && <p style={{ fontSize: 13, color: '#7A8499', margin: '4px 0 0' }}>{sub}</p>}
+        <h1 style={{ fontSize: 22, fontWeight: 800, color: 'var(--foreground)', margin: 0 }}>{title}</h1>
+        {sub && <p style={{ fontSize: 13, color: 'var(--muted-foreground)', margin: '4px 0 0' }}>{sub}</p>}
       </div>
       {action}
     </div>
@@ -1058,18 +1059,18 @@ function ViewDashboard({ navTo, chamados, transferencias, usuarioPorId, capacida
             </thead>
             <tbody>
               {recentes.map((c, i) => (
-                <tr key={c.id} style={{ borderTop: '1px solid #F2F4F8', cursor: 'pointer' }}
+                <tr key={c.id} style={{ borderTop: '1px solid var(--border)', cursor: 'pointer' }}
                   onClick={() => navTo('chamado-detalhe', c.id)}
-                  onMouseEnter={e => (e.currentTarget.style.background = '#FAFBFD')}
+                  onMouseEnter={e => (e.currentTarget.style.background = 'var(--muted)')}
                   onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-                  <td style={{ padding: '10px 14px', fontSize: 13, color: '#0A328D', fontWeight: 700 }}>#{c.id}</td>
+                  <td style={{ padding: '10px 14px', fontSize: 13, color: 'var(--primary)', fontWeight: 700 }}>#{c.id}</td>
                   <td style={{ padding: '10px 14px', fontSize: 13, maxWidth: 200 }}>
                     <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 200 }}>{c.titulo}</div>
-                    <div style={{ fontSize: 11, color: '#7A8499' }}>{c.unidade}</div>
+                    <div style={{ fontSize: 11, color: 'var(--muted-foreground)' }}>{c.unidade}</div>
                   </td>
                   <td style={{ padding: '10px 14px' }}><StatusBadge status={c.status} /></td>
                   <td style={{ padding: '10px 14px' }}><PrioridadeBadge prioridade={c.prioridade} /></td>
-                  <td style={{ padding: '10px 14px', fontSize: 12, color: '#7A8499', whiteSpace: 'nowrap' }}>{fmtData(c.abertura)}</td>
+                  <td style={{ padding: '10px 14px', fontSize: 12, color: 'var(--muted-foreground)', whiteSpace: 'nowrap' }}>{fmtData(c.abertura)}</td>
                 </tr>
               ))}
             </tbody>
@@ -1083,11 +1084,11 @@ function ViewDashboard({ navTo, chamados, transferencias, usuarioPorId, capacida
             {catTop.map(([cat, count]) => (
               <div key={cat}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
-                  <span style={{ color: '#4A5468', fontWeight: 500 }}>{cat}</span>
-                  <span style={{ fontWeight: 700, color: '#1B2336' }}>{count}</span>
+                  <span style={{ color: 'var(--muted-foreground)', fontWeight: 500 }}>{cat}</span>
+                  <span style={{ fontWeight: 700, color: 'var(--foreground)' }}>{count}</span>
                 </div>
-                <div style={{ height: 6, background: '#F2F4F8', borderRadius: 4, overflow: 'hidden' }}>
-                  <div style={{ width: `${(count / catMax) * 100}%`, height: '100%', background: '#0A328D', borderRadius: 4, transition: 'width 0.4s' }} />
+                <div style={{ height: 6, background: 'var(--muted)', borderRadius: 4, overflow: 'hidden' }}>
+                  <div style={{ width: `${(count / catMax) * 100}%`, height: '100%', background: 'var(--primary)', borderRadius: 4, transition: 'width 0.4s' }} />
                 </div>
               </div>
             ))}
@@ -1233,22 +1234,25 @@ function ViewChamados({ navTo, chamados, usuarioPorId, perfilLogado, areaFiltro 
         title={areaMeta?.label ?? 'Chamados'}
         sub={areaMeta ? `${areaMeta.descricao} · ${chamadosDaArea.length} chamados nesta área` : `${chamadosDaArea.length} chamados no total`}
         action={
-          areaFiltro === 'acesso_sistemas' ? (
-            <div style={{ display: 'flex', gap: 8 }}>
-              <a href="/helpdesk/chamados/acesso-sistemas/novo" style={{ ...BTN_PRIMARY, textDecoration: 'none' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <button style={BTN_GHOST} onClick={() => navTo('dashboard')}>← Voltar ao Dashboard</button>
+            {areaFiltro === 'acesso_sistemas' ? (
+              <>
+                <a href="/helpdesk/chamados/acesso-sistemas/novo" style={{ ...BTN_PRIMARY, textDecoration: 'none' }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14" /></svg>
+                  Nova solicitação
+                </a>
+                <a href="/helpdesk/chamados/acesso-sistemas/autorizacoes" style={{ ...BTN_GHOST, textDecoration: 'none' }}>
+                  Autorizações
+                </a>
+              </>
+            ) : (
+              <button style={BTN_PRIMARY} onClick={() => navTo('novo-chamado-assistente')}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14" /></svg>
-                Nova solicitação
-              </a>
-              <a href="/helpdesk/chamados/acesso-sistemas/autorizacoes" style={{ ...BTN_GHOST, textDecoration: 'none' }}>
-                Autorizações
-              </a>
-            </div>
-          ) : (
-          <button style={BTN_PRIMARY} onClick={() => navTo('novo-chamado-assistente')}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14" /></svg>
-            Novo Chamado
-          </button>
-          )
+                Novo Chamado
+              </button>
+            )}
+          </div>
         }
       />
 
@@ -1741,6 +1745,7 @@ function ViewChamadoDetalhe({ navTo, chamados, setChamados, activeId, usuarioPor
     <div style={{ padding: 24 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <button style={BTN_GHOST} onClick={() => navTo('chamados')}>← Voltar</button>
+        <button style={BTN_GHOST} onClick={() => navTo('dashboard')}>Voltar ao Dashboard</button>
         <span style={{ fontSize: 13, color: '#7A8499' }}>{areaFiltro ? labelTipoChamado(areaFiltro) : 'Chamados'}</span>
         <span style={{ fontSize: 13, color: '#7A8499' }}>/</span>
         <span style={{ fontSize: 13, fontWeight: 600 }}>#{chamado.id}</span>
@@ -3371,12 +3376,17 @@ function ViewMovimentacoes({ navTo, transferencias, baixas, statusHistorico, usu
       <PageHeader
         title="Movimentações"
         sub={`${transferencias.length + baixas.length + statusHistorico.length} registros`}
-        action={aba === 'transferencia' ? (
-          <button style={BTN_PRIMARY} onClick={() => navTo('nova-transferencia')}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14" /></svg>
-            Nova Transferência
-          </button>
-        ) : undefined}
+        action={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <button style={BTN_GHOST} onClick={() => navTo('dashboard')}>← Voltar ao Dashboard</button>
+            {aba === 'transferencia' && (
+              <button style={BTN_PRIMARY} onClick={() => navTo('nova-transferencia')}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14" /></svg>
+                Nova Transferência
+              </button>
+            )}
+          </div>
+        }
       />
 
       <div style={{ ...CARD_STYLE, marginBottom: 24, padding: '12px 16px 0' }}>

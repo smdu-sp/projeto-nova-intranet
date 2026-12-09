@@ -502,7 +502,11 @@ function SidebarMenuButton({
 }: React.ComponentProps<'button'> & {
 	asChild?: boolean;
 	isActive?: boolean;
-	tooltip?: string | React.ComponentProps<typeof TooltipContent>;
+	tooltip?:
+		| string
+		| (React.ComponentProps<typeof TooltipContent> & {
+				delayDuration?: number;
+		  });
 } & VariantProps<typeof sidebarMenuButtonVariants>) {
 	const Comp = asChild ? Slot : 'button';
 	const { isMobile, state } = useSidebar();
@@ -528,14 +532,16 @@ function SidebarMenuButton({
 		};
 	}
 
+	const { delayDuration = 250, ...tooltipProps } = tooltip;
+
 	return (
-		<Tooltip>
+		<Tooltip delayDuration={delayDuration}>
 			<TooltipTrigger asChild>{button}</TooltipTrigger>
 			<TooltipContent
 				side='right'
 				align='center'
 				hidden={state !== 'collapsed' || isMobile}
-				{...tooltip}
+				{...tooltipProps}
 			/>
 		</Tooltip>
 	);
