@@ -8,6 +8,8 @@ import {
 } from "@/lib/helpdesk/mappers";
 import { getHelpdeskUserIdMaps } from "@/lib/helpdesk/user-id-maps";
 import { getSessaoHelpdesk, isStaffPerfil } from "@/lib/helpdesk/session";
+import { usuarioPodeEditarAreaChamado } from "@/lib/helpdesk/setor-tecnico";
+import type { TipoChamado } from "@/lib/helpdesk/tipos-chamado";
 
 export async function POST(
   request: NextRequest,
@@ -33,10 +35,19 @@ export async function POST(
 
     const chamadoAtual = await prisma.hdChamado.findUnique({
       where: { id: chamadoId },
-      select: { status: true },
+      select: { status: true, areaAtual: true },
     });
     if (!chamadoAtual) {
       return NextResponse.json({ error: "Chamado não encontrado" }, { status: 404 });
+    }
+    if (
+      isStaff &&
+      !usuarioPodeEditarAreaChamado(usuario.permissao, usuario.hdSetor as TipoChamado | null, chamadoAtual.areaAtual as TipoChamado)
+    ) {
+      return NextResponse.json(
+        { error: "Chamado de outro setor — você só pode visualizar" },
+        { status: 403 }
+      );
     }
     if (chamadoAtual.status === "fechado" || chamadoAtual.status === "resolvido") {
       return NextResponse.json(

@@ -270,7 +270,7 @@ function UsuarioInfoLinha({
 }
 
 /** Nome na tabela + ícone “i” com card de informações ao passar o mouse (estilo GLPI). */
-function UsuarioInfoPopover({ usuario, unidade }: { usuario: Usuario; unidade?: string }) {
+function UsuarioInfoPopover({ usuario, unidade, navTo }: { usuario: Usuario; unidade?: string; navTo?: (v: View, id?: number) => void }) {
   const [hover, setHover] = useState(false);
 
   return (
@@ -278,12 +278,29 @@ function UsuarioInfoPopover({ usuario, unidade }: { usuario: Usuario; unidade?: 
       style={{ display: 'inline-flex', alignItems: 'center', gap: 5, maxWidth: '100%' }}
       onClick={e => e.stopPropagation()}
     >
-      <span
-        style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-        title={usuario.nome}
-      >
-        {nomePrimeiroUltimo(usuario.nome)}
-      </span>
+      {navTo ? (
+        <button
+          type="button"
+          onClick={() => navTo('usuario-detalhe', usuario.id)}
+          title={`Ver histórico de ${usuario.nome}`}
+          style={{
+            fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+            background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: '#0A328D',
+            textDecoration: 'underline', textDecorationColor: 'transparent',
+          }}
+          onMouseEnter={e => (e.currentTarget.style.textDecorationColor = '#0A328D')}
+          onMouseLeave={e => (e.currentTarget.style.textDecorationColor = 'transparent')}
+        >
+          {nomePrimeiroUltimo(usuario.nome)}
+        </button>
+      ) : (
+        <span
+          style={{ fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+          title={usuario.nome}
+        >
+          {nomePrimeiroUltimo(usuario.nome)}
+        </span>
+      )}
       <div
         style={{ position: 'relative', flexShrink: 0 }}
         onMouseEnter={() => setHover(true)}
@@ -591,7 +608,7 @@ function CampoAtores({
 }
 
 function SecaoAtoresChamado({
-  chamado, usuarios, usuarioPorId, usuarioLogadoId, isTecnico, isClosed, onAtualizado,
+  chamado, usuarios, usuarioPorId, usuarioLogadoId, isTecnico, isClosed, somenteLeituraSetor, onAtualizado,
 }: {
   chamado: Chamado;
   usuarios: Usuario[];
@@ -599,6 +616,7 @@ function SecaoAtoresChamado({
   usuarioLogadoId: number | null;
   isTecnico: boolean;
   isClosed: boolean;
+  somenteLeituraSetor?: boolean;
   onAtualizado: (c: Chamado) => void;
 }) {
   const [aberto, setAberto] = useState(true);
@@ -729,9 +747,11 @@ function SecaoAtoresChamado({
               {erro}
             </div>
           )}
-          {!editavel && isClosed && (
+          {!editavel && (isClosed || somenteLeituraSetor) && (
             <div style={{ fontSize: 12, color: '#7A8499', marginBottom: 10 }}>
-              Chamado fechado — atores não podem ser alterados.
+              {isClosed
+                ? 'Chamado fechado — atores não podem ser alterados.'
+                : 'Chamado de outro setor — atores não podem ser alterados.'}
             </div>
           )}
 
@@ -749,8 +769,13 @@ function SecaoAtoresChamado({
           />
 
           {telefone && (
-            <div style={{ fontSize: 12, color: '#7A8499', marginTop: -8, marginBottom: 12, paddingLeft: 2 }}>
+            <div style={{ fontSize: 12, color: '#7A8499', marginTop: -8, marginBottom: 4, paddingLeft: 2 }}>
               Telefone: <span style={{ fontWeight: 600, color: '#4A5468' }}>{telefone}</span>
+            </div>
+          )}
+          {chamado.contatoAlternativo && (
+            <div style={{ fontSize: 12, color: '#7A8499', marginBottom: 12, paddingLeft: 2 }}>
+              Outro contato: <span style={{ fontWeight: 600, color: '#4A5468' }}>{chamado.contatoAlternativo}</span>
             </div>
           )}
 
@@ -829,7 +854,7 @@ function DonutChart({ segments, total, size = 140 }: { segments: { nome: string;
   );
 }
 
-type View = 'dashboard' | 'chamados' | 'chamado-detalhe' | 'novo-chamado' | 'novo-chamado-assistente' | 'inventario' | 'item-detalhe' | 'movimentacoes' | 'nova-transferencia' | 'termos' | 'usuarios' | 'relatorios';
+type View = 'dashboard' | 'chamados' | 'chamado-detalhe' | 'novo-chamado' | 'novo-chamado-assistente' | 'inventario' | 'item-detalhe' | 'movimentacoes' | 'nova-transferencia' | 'termos' | 'usuarios' | 'usuario-detalhe' | 'relatorios';
 type AbaMovimentacao = 'transferencia' | 'baixa' | 'status';
 
 interface HdAppProps {
@@ -899,7 +924,7 @@ export function HdApp({ initialView = 'dashboard', initialId, initialArea, initi
 
   const viewProps = {
     view, navTo, chamados, setChamados, transferencias, setTransferencias, baixas, statusHistorico, activeId,
-    usuarios, usuarioPorId: usuarioPorIdLocal, usuarioLogadoId, perfilLogado, capacidades,
+    usuarios, setUsuarios, usuarioPorId: usuarioPorIdLocal, usuarioLogadoId, perfilLogado, capacidades,
     unidades, categorias, categoriasPai, itensPatrimonio, numToUuid, initialAbaMovimentacao,
     areaFiltro: areaContext,
     setAreaContext,
@@ -930,6 +955,7 @@ export function HdApp({ initialView = 'dashboard', initialId, initialArea, initi
       {view === 'nova-transferencia' && capacidades.patrimonio && <ViewNovaTransferencia {...viewProps} />}
       {view === 'termos' && capacidades.patrimonio && <ViewTermos itensPatrimonio={itensPatrimonio} />}
       {view === 'usuarios' && <ViewUsuarios {...viewProps} />}
+      {view === 'usuario-detalhe' && <ViewUsuarioDetalhe {...viewProps} />}
       {view === 'relatorios' && <ViewRelatorios {...viewProps} />}
     </div>
   );
@@ -948,6 +974,7 @@ interface ViewProps {
   statusHistorico: StatusHistoricoPatrimonio[];
   activeId?: number;
   usuarios: Usuario[];
+  setUsuarios?: React.Dispatch<React.SetStateAction<Usuario[]>>;
   usuarioPorId: (id: number) => Usuario | null;
   usuarioLogadoId: number | null;
   perfilLogado: 'ADM' | 'TEC' | 'USR';
@@ -1037,7 +1064,7 @@ function ViewDashboard({ navTo, chamados, transferencias, usuarioPorId, capacida
         <KpiCard label="Novos" value={abertos} cor="#5CC9BD" sub="Aguardando atribuição" />
         <KpiCard label="Em atendimento" value={emAtend} cor="#E56E14" sub="Em andamento" />
         <KpiCard label="Aguardando" value={aguard} cor="#EDBA94" sub="Aguardando resposta" />
-        <KpiCard label="Aguardando PRODAM" value={aguardandoProdam} cor="#9A68C0" sub="Dependência externa" />
+        <KpiCard label="Aguardando Terceiros" value={aguardandoProdam} cor="#9A68C0" sub="Dependência externa" />
         <KpiCard label="Resolvidos" value={resolvidos} cor="#0A328D" sub="Encerrados" />
       </div>
 
@@ -1139,8 +1166,31 @@ function matchFiltroChamadoUsuario(c: Chamado, tab: TabChamadosUsuario): boolean
   return c.status === tab;
 }
 
-function ViewChamados({ navTo, chamados, usuarioPorId, perfilLogado, areaFiltro }: ViewProps) {
+type ColunaChamadosOrdenavel =
+  | 'id' | 'titulo' | 'categoria' | 'status' | 'prioridade'
+  | 'solicitante' | 'tecnico' | 'abertura' | 'dataResolucao'
+  | 'horasTerceiros' | 'avaliacao';
+
+const PRIORIDADE_ORDEM: Record<Prioridade, number> = { baixa: 0, media: 1, alta: 2, urgente: 3 };
+
+/** Compara dois valores de ordenação tratando vazios ("—") como sempre por último, em qualquer direção. */
+function compararOrdenacao(a: number | string | null, b: number | string | null, dir: 'asc' | 'desc'): number {
+  const aVazio = a === null || a === '';
+  const bVazio = b === null || b === '';
+  if (aVazio && bVazio) return 0;
+  if (aVazio) return 1;
+  if (bVazio) return -1;
+  const cmp = typeof a === 'string' && typeof b === 'string'
+    ? a.localeCompare(b, 'pt-BR')
+    : (a as number) - (b as number);
+  return dir === 'asc' ? cmp : -cmp;
+}
+
+function ViewChamados({ navTo, chamados, usuarioPorId, usuarioLogadoId, perfilLogado, areaFiltro }: ViewProps) {
   const isTecnico = perfilLogado === 'TEC' || perfilLogado === 'ADM';
+  const usuarioLogado = usuarioLogadoId != null ? usuarioPorId(usuarioLogadoId) : null;
+  const podeEditarArea = (area: TipoChamado) =>
+    !usuarioLogado || usuarioLogado.semRestricaoSetor || !usuarioLogado.setor || usuarioLogado.setor === area;
   const areaMeta = areaFiltro ? TIPO_CHAMADO_META[areaFiltro] : null;
   const chamadosDaArea = useMemo(
     () => (areaFiltro ? chamados.filter(c => c.areaAtual === areaFiltro) : chamados),
@@ -1151,9 +1201,43 @@ function ViewChamados({ navTo, chamados, usuarioPorId, perfilLogado, areaFiltro 
   const [tabUsuario, setTabUsuario] = useState<TabChamadosUsuario>('todos');
   const [itensPorPagina, setItensPorPagina] = useState(10);
   const [paginaAtual, setPaginaAtual] = useState(1);
+  const [ordenarPor, setOrdenarPor] = useState<ColunaChamadosOrdenavel>('abertura');
+  const [direcaoOrdenacao, setDirecaoOrdenacao] = useState<'asc' | 'desc'>('desc');
+
+  function alternarOrdenacao(coluna: ColunaChamadosOrdenavel) {
+    if (ordenarPor === coluna) {
+      setDirecaoOrdenacao(d => (d === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setOrdenarPor(coluna);
+      setDirecaoOrdenacao('asc');
+    }
+  }
+
+  const valorOrdenacao = useMemo(() => {
+    return (c: Chamado, coluna: ColunaChamadosOrdenavel): number | string | null => {
+      switch (coluna) {
+        case 'id': return c.id;
+        case 'titulo': return c.titulo;
+        case 'categoria': return c.categoria;
+        case 'status': return STATUS_META[c.status].label;
+        case 'prioridade': return PRIORIDADE_ORDEM[c.prioridade];
+        case 'solicitante': return usuarioPorId(c.solicitante)?.nome ?? null;
+        case 'tecnico': return usuarioPorId(c.tecnicos[0])?.nome ?? null;
+        case 'abertura': return new Date(c.abertura).getTime();
+        case 'dataResolucao': return c.dataResolucao ? new Date(c.dataResolucao).getTime() : null;
+        case 'horasTerceiros': {
+          if (c.status !== 'prodam') return null;
+          const inicio = inicioAguardandoProdam(c);
+          return inicio ? new Date(inicio).getTime() : null;
+        }
+        case 'avaliacao': return c.avaliacao ?? null;
+        default: return null;
+      }
+    };
+  }, [usuarioPorId]);
 
   const filtered = useMemo(() => {
-    return chamadosDaArea.filter(c => {
+    const resultado = chamadosDaArea.filter(c => {
       const matchSearch = !search || c.titulo.toLowerCase().includes(search.toLowerCase()) ||
         String(c.id).includes(search) || c.unidade.toLowerCase().includes(search.toLowerCase());
       const matchStatus = isTecnico
@@ -1163,7 +1247,10 @@ function ViewChamados({ navTo, chamados, usuarioPorId, perfilLogado, areaFiltro 
         : matchFiltroChamadoUsuario(c, tabUsuario);
       return matchSearch && matchStatus;
     });
-  }, [chamadosDaArea, search, tabTecnico, tabUsuario, isTecnico]);
+    return [...resultado].sort((a, b) =>
+      compararOrdenacao(valorOrdenacao(a, ordenarPor), valorOrdenacao(b, ordenarPor), direcaoOrdenacao)
+    );
+  }, [chamadosDaArea, search, tabTecnico, tabUsuario, isTecnico, ordenarPor, direcaoOrdenacao, valorOrdenacao]);
 
   useEffect(() => {
     setPaginaAtual(1);
@@ -1204,7 +1291,7 @@ function ViewChamados({ navTo, chamados, usuarioPorId, perfilLogado, areaFiltro 
     { key: 'atendimento', label: 'Em atendimento' },
     { key: 'aguardando', label: 'Aguardando' },
     { key: 'aguardando_autorizacao', label: 'Aguardando autorização' },
-    { key: 'prodam', label: 'Aguardando PRODAM' },
+    { key: 'prodam', label: 'Aguardando Terceiros' },
     { key: 'resolvido', label: 'Resolvidos' },
     { key: 'fechado', label: 'Fechados' },
   ];
@@ -1305,21 +1392,40 @@ function ViewChamados({ navTo, chamados, usuarioPorId, perfilLogado, areaFiltro 
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
-              {[
-                '#',
-                'Título',
-                'Categoria',
-                'Status',
-                'Prioridade',
-                ...(isTecnico ? ['Solicitante'] : []),
-                'Técnico',
-                'Abertura',
-                'Data de solução',
-                ...(isTecnico ? ['Horas PRODAM'] : []),
-                ...(!isTecnico ? ['Avaliação'] : []),
-              ].map(h => (
-                <th key={h} style={{ ...TABLE_TH, textAlign: 'left' }}>{h}</th>
-              ))}
+              {([
+                { label: '#', coluna: 'id' },
+                { label: 'Título', coluna: 'titulo' },
+                { label: 'Categoria', coluna: 'categoria' },
+                { label: 'Status', coluna: 'status' },
+                { label: 'Prioridade', coluna: 'prioridade' },
+                ...(isTecnico ? [{ label: 'Solicitante', coluna: 'solicitante' }] : []),
+                { label: 'Técnico', coluna: 'tecnico' },
+                { label: 'Abertura', coluna: 'abertura' },
+                { label: 'Data de solução', coluna: 'dataResolucao' },
+                ...(isTecnico ? [{ label: 'Horas Terceiros', coluna: 'horasTerceiros' }] : []),
+                ...(!isTecnico ? [{ label: 'Avaliação', coluna: 'avaliacao' }] : []),
+              ] as Array<{ label: string; coluna: ColunaChamadosOrdenavel }>).map(({ label, coluna }) => {
+                const ativa = ordenarPor === coluna;
+                return (
+                  <th key={coluna} style={{ ...TABLE_TH, textAlign: 'left', padding: 0 }}>
+                    <button
+                      type="button"
+                      onClick={() => alternarOrdenacao(coluna)}
+                      style={{
+                        display: 'flex', alignItems: 'center', gap: 4, width: '100%',
+                        background: 'none', border: 'none', cursor: 'pointer', padding: '10px 14px',
+                        font: 'inherit', fontSize: 11, fontWeight: 700, letterSpacing: '0.06em',
+                        textTransform: 'uppercase', color: ativa ? '#0A328D' : '#7A8499',
+                      }}
+                    >
+                      {label}
+                      <span style={{ fontSize: 10, opacity: ativa ? 1 : 0.35 }}>
+                        {ativa ? (direcaoOrdenacao === 'asc' ? '▲' : '▼') : '▲'}
+                      </span>
+                    </button>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -1340,12 +1446,21 @@ function ViewChamados({ navTo, chamados, usuarioPorId, perfilLogado, areaFiltro 
                     <div style={{ fontSize: 11, color: '#7A8499' }}>{c.unidade}</div>
                   </td>
                   <td style={{ padding: '10px 14px', fontSize: 12, color: '#7A8499' }}>{c.categoria}</td>
-                  <td style={{ padding: '10px 14px' }}><StatusBadge status={c.status} /></td>
+                  <td style={{ padding: '10px 14px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <StatusBadge status={c.status} />
+                      {isTecnico && !podeEditarArea(c.areaAtual) && (
+                        <span title={`Chamado do setor ${TIPO_CHAMADO_META[c.areaAtual].label} — somente leitura`} style={{ fontSize: 12, color: '#7A8499' }}>
+                          🔒
+                        </span>
+                      )}
+                    </div>
+                  </td>
                   <td style={{ padding: '10px 14px' }}><PrioridadeBadge prioridade={c.prioridade} /></td>
                   {isTecnico && (
                     <td style={{ padding: '10px 14px' }} onClick={e => e.stopPropagation()}>
                       {sol ? (
-                        <UsuarioInfoPopover usuario={sol} unidade={c.unidade} />
+                        <UsuarioInfoPopover usuario={sol} unidade={c.unidade} navTo={navTo} />
                       ) : '—'}
                     </td>
                   )}
@@ -1353,7 +1468,7 @@ function ViewChamados({ navTo, chamados, usuarioPorId, perfilLogado, areaFiltro 
                     {tecs.length > 0 ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-start' }}>
                         {tecs.map(tec => tec && (
-                          <UsuarioInfoPopover key={tec.id} usuario={tec} />
+                          <UsuarioInfoPopover key={tec.id} usuario={tec} navTo={navTo} />
                         ))}
                       </div>
                     ) : <span style={{ fontSize: 12, color: '#7A8499' }}>—</span>}
@@ -1476,6 +1591,9 @@ function ViewChamadoDetalhe({ navTo, chamados, setChamados, activeId, usuarioPor
 
   const item = chamado.item ? itemPorIdFrom(itensPatrimonio, chamado.item) : null;
   const isClosed = chamado.status === 'fechado';
+  const podeEditarArea = !usuarioLogado
+    ? true
+    : usuarioLogado.semRestricaoSetor || !usuarioLogado.setor || usuarioLogado.setor === chamado.areaAtual;
   const isResponsavelChamado = usuarioLogadoId === chamado.solicitante || usuarioLogadoId === chamado.abertoEmNomeDe;
   const prazoConfirmacao = prazoConfirmacaoTexto(chamado);
 
@@ -1746,6 +1864,12 @@ function ViewChamadoDetalhe({ navTo, chamados, setChamados, activeId, usuarioPor
         <span style={{ fontSize: 13, fontWeight: 600 }}>#{chamado.id}</span>
       </div>
 
+      {isTecnico && !podeEditarArea && (
+        <div style={{ fontSize: 13, color: '#4F2A70', background: '#EEE2F7', border: '1px solid #DCC7EE', borderRadius: 10, padding: '10px 14px', marginBottom: 16 }}>
+          Chamado do setor <strong>{labelTipoChamado(chamado.areaAtual)}</strong> — você pode visualizar, mas apenas técnicos desse setor podem responder, atribuir ou alterar este chamado.
+        </div>
+      )}
+
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 20 }}>
         {/* Left column: description + chat */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -1771,7 +1895,7 @@ function ViewChamadoDetalhe({ navTo, chamados, setChamados, activeId, usuarioPor
             </div>
             {chamado.status === 'prodam' && (
               <div style={{ fontSize: 12, color: '#4F2A70', background: '#EEE2F7', border: '1px solid #DCC7EE', borderRadius: 10, padding: '8px 12px' }}>
-                Em Aguardando PRODAM há <strong>{horasDesde(inicioAguardandoProdam(chamado))}</strong>.
+                Em Aguardando Terceiros há <strong>{horasDesde(inicioAguardandoProdam(chamado))}</strong>.
               </div>
             )}
             {!isTecnico && chamado.status === 'resolvido' && isResponsavelChamado && (
@@ -1872,7 +1996,7 @@ function ViewChamadoDetalhe({ navTo, chamados, setChamados, activeId, usuarioPor
                           <span style={{ fontSize: 10, background: GLPI_SOLUCAO.bg, color: GLPI_SOLUCAO.fg, border: `1px solid ${GLPI_SOLUCAO.border}`, padding: '1px 6px', borderRadius: 10, fontWeight: 600 }}>solução</span>
                         )}
                         {isProdam && (
-                          <span style={{ fontSize: 10, background: prodamMeta.corBg, color: prodamMeta.corText, border: `1px solid ${prodamMeta.cor}`, padding: '1px 6px', borderRadius: 10, fontWeight: 600 }}>PRODAM</span>
+                          <span style={{ fontSize: 10, background: prodamMeta.corBg, color: prodamMeta.corText, border: `1px solid ${prodamMeta.cor}`, padding: '1px 6px', borderRadius: 10, fontWeight: 600 }}>TERCEIROS</span>
                         )}
                         {isInterna && (
                           <span style={{ fontSize: 10, background: '#FEF3CD', color: '#7A5700', padding: '1px 6px', borderRadius: 10, fontWeight: 600 }}>nota interna</span>
@@ -1942,7 +2066,7 @@ function ViewChamadoDetalhe({ navTo, chamados, setChamados, activeId, usuarioPor
                   </div>
                 )}
               </div>
-            ) : isTecnico ? (
+            ) : isTecnico && podeEditarArea ? (
               <div style={{ borderTop: '1px solid #E8EBF1', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {modoAcao === 'responder' && (
                   <>
@@ -2050,14 +2174,14 @@ function ViewChamadoDetalhe({ navTo, chamados, setChamados, activeId, usuarioPor
 
                 {modoAcao === 'prodam' && (
                   <>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#1B2336' }}>Enviar para Aguardando PRODAM</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#1B2336' }}>Encaminhar para Terceiros</div>
                     <p style={{ fontSize: 12, color: '#7A8499', margin: 0, lineHeight: 1.5 }}>
-                      Use quando houver dependência de intervenção da PRODAM. Descreva o motivo do envio. O tempo de espera será contado automaticamente.
+                      Use quando houver dependência de intervenção de terceiros. Descreva o motivo do encaminhamento. O tempo de espera será contado automaticamente.
                     </p>
                     <textarea
                       value={textoAcao}
                       onChange={e => setTextoAcao(e.target.value)}
-                      placeholder="Descreva o motivo do envio para a PRODAM..."
+                      placeholder="Descreva o motivo do encaminhamento para terceiros..."
                       rows={5}
                       autoFocus
                       style={{ ...INPUT_STYLE, resize: 'vertical', fontFamily: 'inherit', background: '#F7F2FC' }}
@@ -2076,7 +2200,7 @@ function ViewChamadoDetalhe({ navTo, chamados, setChamados, activeId, usuarioPor
                           opacity: textoAcao.trim() && !enviando ? 1 : 0.5,
                         }}
                       >
-                        {enviando ? 'Enviando...' : 'Confirmar envio para PRODAM'}
+                        {enviando ? 'Enviando...' : 'Confirmar encaminhamento para Terceiros'}
                       </button>
                     </div>
                   </>
@@ -2171,7 +2295,7 @@ function ViewChamadoDetalhe({ navTo, chamados, setChamados, activeId, usuarioPor
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B3E91" strokeWidth="2.5">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                           </svg>
-                          Enviar para PRODAM
+                          Encaminhar para Terceiros
                         </button>
                       )}
                       <button
@@ -2230,6 +2354,10 @@ function ViewChamadoDetalhe({ navTo, chamados, setChamados, activeId, usuarioPor
                 ) : chamado.status === 'resolvido' ? (
                   <div style={{ fontSize: 13, color: '#7A8499' }}>
                     Aguardando confirmação do solicitante para fechamento deste chamado.
+                  </div>
+                ) : isTecnico && !podeEditarArea ? (
+                  <div style={{ fontSize: 12, color: '#4F2A70', background: '#EEE2F7', border: '1px solid #DCC7EE', borderRadius: 10, padding: '8px 12px' }}>
+                    Chamado de outro setor — você pode visualizar, mas apenas técnicos do setor podem responder ou alterar este chamado.
                   </div>
                 ) : (
                   <>
@@ -2305,8 +2433,9 @@ function ViewChamadoDetalhe({ navTo, chamados, setChamados, activeId, usuarioPor
             usuarios={usuarios}
             usuarioPorId={usuarioPorId}
             usuarioLogadoId={usuarioLogadoId}
-            isTecnico={isTecnico}
+            isTecnico={isTecnico && podeEditarArea}
             isClosed={isClosed}
+            somenteLeituraSetor={isTecnico && !podeEditarArea}
             onAtualizado={c => setChamados(prev => prev.map(x => (x.id === c.id ? c : x)))}
           />
 
@@ -3983,9 +4112,29 @@ function ViewNovaTransferencia({ navTo, setTransferencias, unidades, itensPatrim
 
 // ─── VIEW: Usuários ───────────────────────────────────────────────────────────
 
-function ViewUsuarios({ navTo, usuarios }: ViewProps) {
+function ViewUsuarios({ navTo, usuarios, setUsuarios, capacidades }: ViewProps) {
   const [tabPerfil, setTabPerfil] = useState<'todos' | 'ADM' | 'TEC' | 'USR'>('todos');
   const [search, setSearch] = useState('');
+  const [salvandoSetorId, setSalvandoSetorId] = useState<number | null>(null);
+  const podeGerenciarSetores = capacidades.gerenciarCategorias;
+
+  async function alterarSetorTecnico(usuarioId: number, setor: TipoChamado | null) {
+    setSalvandoSetorId(usuarioId);
+    try {
+      const r = await fetch(`/api/helpdesk/usuarios/${usuarioId}/setor`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ setor }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data?.error ?? `HTTP ${r.status}`);
+      setUsuarios?.(prev => prev.map(u => (u.id === usuarioId ? data.usuario : u)));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSalvandoSetorId(null);
+    }
+  }
 
   const filtered = useMemo(() => {
     return usuarios.filter(u => {
@@ -4038,7 +4187,7 @@ function ViewUsuarios({ navTo, usuarios }: ViewProps) {
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr>
-              {['Usuário', 'Nome', 'Perfil', 'E-mail', 'Status'].map(h => (
+              {['Usuário', 'Nome', 'Perfil', 'Setor', 'E-mail', 'Status'].map(h => (
                 <th key={h} style={{ ...TABLE_TH, textAlign: 'left' }}>{h}</th>
               ))}
             </tr>
@@ -4047,16 +4196,38 @@ function ViewUsuarios({ navTo, usuarios }: ViewProps) {
             {filtered.map(u => {
               const pc = perfilColors[u.perfil];
               return (
-                <tr key={u.id} style={{ borderTop: '1px solid #F2F4F8' }}>
+                <tr key={u.id} style={{ borderTop: '1px solid #F2F4F8', cursor: 'pointer' }}
+                  onClick={() => navTo('usuario-detalhe', u.id)}
+                  onMouseEnter={e => (e.currentTarget.style.background = '#FAFBFD')}
+                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
                   <td style={{ padding: '10px 14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <Avatar nome={u.nome} size={30} bg={u.perfil === 'TEC' ? '#1B2336' : '#0A328D'} />
                       <span style={{ fontSize: 13, fontWeight: 600, color: '#4A5468' }}>{u.usuario}</span>
                     </div>
                   </td>
-                  <td style={{ padding: '10px 14px', fontSize: 13, fontWeight: 600 }}>{u.nome}</td>
+                  <td style={{ padding: '10px 14px', fontSize: 13, fontWeight: 600, color: '#0A328D' }}>{u.nome}</td>
                   <td style={{ padding: '10px 14px' }}>
                     <span style={{ fontSize: 12, fontWeight: 600, borderRadius: 12, padding: '3px 10px', background: pc.bg, color: pc.text }}>{u.perfil}</span>
+                  </td>
+                  <td style={{ padding: '10px 14px' }} onClick={e => e.stopPropagation()}>
+                    {u.perfil !== 'TEC' ? (
+                      <span style={{ fontSize: 12, color: '#7A8499' }}>{u.semRestricaoSetor ? 'Todos' : '—'}</span>
+                    ) : podeGerenciarSetores ? (
+                      <select
+                        value={u.setor ?? ''}
+                        disabled={salvandoSetorId === u.id}
+                        onChange={e => alterarSetorTecnico(u.id, e.target.value ? (e.target.value as TipoChamado) : null)}
+                        style={{ ...INPUT_STYLE, width: 'auto', padding: '4px 8px', fontSize: 12 }}
+                      >
+                        <option value="">Todos (sem restrição)</option>
+                        {TIPOS_CHAMADO.map(t => (
+                          <option key={t} value={t}>{TIPO_CHAMADO_META[t].label}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span style={{ fontSize: 12, color: '#7A8499' }}>{u.setor ? TIPO_CHAMADO_META[u.setor].label : 'Todos'}</span>
+                    )}
                   </td>
                   <td style={{ padding: '10px 14px', fontSize: 12, color: '#7A8499' }}>{u.email}</td>
                   <td style={{ padding: '10px 14px' }}>
@@ -4066,6 +4237,128 @@ function ViewUsuarios({ navTo, usuarios }: ViewProps) {
                       color: u.statususer === 'Ativo' ? '#0F4F4A' : '#3D4658',
                     }}>{u.statususer}</span>
                   </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ─── VIEW: Histórico do usuário ────────────────────────────────────────────────
+
+type PapelNoChamado = 'solicitante' | 'tecnico' | 'observador';
+
+function ViewUsuarioDetalhe({ navTo, activeId, usuarios, usuarioPorId, chamados }: ViewProps) {
+  const usuario = activeId != null ? usuarioPorId(activeId) : null;
+
+  const atividades = useMemo(() => {
+    if (!usuario) return [];
+    const papelDoUsuario = (c: Chamado): PapelNoChamado | null => {
+      if (c.solicitante === usuario.id || c.abertoEmNomeDe === usuario.id) return 'solicitante';
+      if (c.tecnicos.includes(usuario.id)) return 'tecnico';
+      if (c.observadores.includes(usuario.id)) return 'observador';
+      return null;
+    };
+    return chamados
+      .map(c => ({ chamado: c, papel: papelDoUsuario(c) }))
+      .filter((item): item is { chamado: Chamado; papel: PapelNoChamado } => item.papel !== null)
+      .sort((a, b) => new Date(b.chamado.abertura).getTime() - new Date(a.chamado.abertura).getTime());
+  }, [usuario, chamados]);
+
+  if (!usuario) {
+    return (
+      <div style={{ padding: 24 }}>
+        <PageHeader title="Usuário não encontrado" action={
+          <button style={BTN_GHOST} onClick={() => navTo('usuarios')}>Voltar</button>
+        } />
+      </div>
+    );
+  }
+
+  const PAPEL_META: Record<PapelNoChamado, { label: string; bg: string; text: string }> = {
+    solicitante: { label: 'Solicitante', bg: '#D1EBE8', text: '#0F4F4A' },
+    tecnico: { label: 'Técnico', bg: '#D9E1F4', text: '#0A328D' },
+    observador: { label: 'Observador', bg: '#EEF2F7', text: '#4A5468' },
+  };
+
+  const abertos = atividades.filter(a => a.chamado.status === 'aberto' || a.chamado.status === 'atendimento').length;
+  const emAndamento = atividades.filter(a => STATUS_EM_ANDAMENTO.includes(a.chamado.status)).length;
+  const resolvidos = atividades.filter(a => a.chamado.status === 'resolvido').length;
+  const fechados = atividades.filter(a => a.chamado.status === 'fechado').length;
+
+  const perfilColors: Record<string, { bg: string; text: string }> = {
+    ADM: { bg: '#FBDADA', text: '#7A1F1F' },
+    TEC: { bg: '#D9E1F4', text: '#0A328D' },
+    USR: { bg: '#EEF2F7', text: '#4A5468' },
+  };
+  const pc = perfilColors[usuario.perfil];
+
+  return (
+    <div style={{ padding: 24 }}>
+      <PageHeader
+        title={usuario.nome}
+        sub={`${atividades.length} chamado(s) no histórico`}
+        action={<button style={BTN_GHOST} onClick={() => navTo('usuarios')}>Voltar para Usuários</button>}
+      />
+
+      <div style={{ ...CARD_STYLE, marginBottom: 20, display: 'flex', gap: 16, alignItems: 'center' }}>
+        <Avatar nome={usuario.nome} size={52} bg={usuario.perfil === 'TEC' ? '#1B2336' : '#0A328D'} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+            <span style={{ fontSize: 16, fontWeight: 700, color: '#1B2336' }}>{usuario.nome}</span>
+            <span style={{ fontSize: 12, fontWeight: 600, borderRadius: 12, padding: '3px 10px', background: pc.bg, color: pc.text }}>{usuario.perfil}</span>
+            <span style={{
+              fontSize: 12, fontWeight: 600, borderRadius: 20, padding: '3px 10px',
+              background: usuario.statususer === 'Ativo' ? '#D1EBE8' : '#E8EAF0',
+              color: usuario.statususer === 'Ativo' ? '#0F4F4A' : '#3D4658',
+            }}>{usuario.statususer}</span>
+          </div>
+          <div style={{ fontSize: 13, color: '#7A8499' }}>{usuario.usuario} · {usuario.email}{usuario.telefone ? ` · ${usuario.telefone}` : ''}</div>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 20 }}>
+        <KpiCard label="Novos + Atribuídos" value={abertos} cor="#5CC9BD" />
+        <KpiCard label="Em andamento" value={emAndamento} cor="#E56E14" />
+        <KpiCard label="Resolvidos" value={resolvidos} cor="#0A328D" />
+        <KpiCard label="Fechados" value={fechados} cor="#8A93A6" />
+      </div>
+
+      <div style={CARD_STYLE}>
+        <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 14 }}>Chamados</div>
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <thead>
+            <tr>
+              {['#', 'Título', 'Categoria', 'Status', 'Papel', 'Abertura'].map(h => (
+                <th key={h} style={{ ...TABLE_TH, textAlign: 'left' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {atividades.length === 0 && (
+              <tr><td colSpan={6} style={{ textAlign: 'center', padding: 32, color: '#7A8499', fontSize: 14 }}>Nenhuma atividade encontrada para este usuário.</td></tr>
+            )}
+            {atividades.map(({ chamado: c, papel }) => {
+              const pm = PAPEL_META[papel];
+              return (
+                <tr key={c.id} style={{ borderTop: '1px solid #F2F4F8', cursor: 'pointer' }}
+                  onClick={() => navTo('chamado-detalhe', c.id)}
+                  onMouseEnter={e => (e.currentTarget.style.background = '#FAFBFD')}
+                  onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
+                  <td style={{ padding: '10px 14px', fontSize: 13, color: '#0A328D', fontWeight: 700 }}>#{c.id}</td>
+                  <td style={{ padding: '10px 14px', maxWidth: 260 }}>
+                    <div style={{ fontWeight: 600, fontSize: 13, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 260 }}>{c.titulo}</div>
+                    <div style={{ fontSize: 11, color: '#7A8499' }}>{c.unidade}</div>
+                  </td>
+                  <td style={{ padding: '10px 14px', fontSize: 12, color: '#7A8499' }}>{c.categoria}</td>
+                  <td style={{ padding: '10px 14px' }}><StatusBadge status={c.status} /></td>
+                  <td style={{ padding: '10px 14px' }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, borderRadius: 12, padding: '3px 10px', background: pm.bg, color: pm.text }}>{pm.label}</span>
+                  </td>
+                  <td style={{ padding: '10px 14px', fontSize: 12, color: '#7A8499', whiteSpace: 'nowrap' }}>{fmtData(c.abertura)}</td>
                 </tr>
               );
             })}
@@ -4091,7 +4384,7 @@ function RelatorioTempoAtendimento({ chamados, cor }: { chamados: Chamado[]; cor
     <div style={{ ...CARD_STYLE, marginBottom: 20 }}>
       <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 4 }}>Tempo de atendimento</div>
       <p style={{ fontSize: 12, color: '#7A8499', margin: '0 0 16px', lineHeight: 1.5 }}>
-        Da abertura até a resolução, descontando o período em Aguardando PRODAM.
+        Da abertura até a resolução, descontando o período em Aguardando Terceiros.
         A <strong>mediana</strong> indica o tempo típico; a média pode ser distorcida por casos excepcionais.
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
@@ -4103,7 +4396,7 @@ function RelatorioTempoAtendimento({ chamados, cor }: { chamados: Chamado[]; cor
         />
         <KpiCard label="Tempo médio" value={mediaFmt} cor="#8A93A6" sub="Pode incluir outliers" />
         <KpiCard
-          label="Mediana em PRODAM"
+          label="Mediana em Terceiros"
           value={prodamFmt}
           cor="#9A68C0"
           sub="Tempo descontado do atendimento"

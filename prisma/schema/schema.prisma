@@ -48,6 +48,8 @@ model Usuario {
   desenvolvedor   Boolean   @default(false)
 
   telefone      String?   @db.VarChar(30)
+  /// Setor do Help Desk ao qual o técnico está vinculado (null = sem restrição, vê e edita qualquer setor)
+  hdSetor       HdTipoChamado?
   ultimoLogin   DateTime  @default(now())
   criadoEm      DateTime  @default(now())
   atualizadoEm  DateTime  @default(now()) @updatedAt

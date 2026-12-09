@@ -3,6 +3,7 @@ export type MensagemInicialChamadoParams = {
   loginUsuario: string;
   nomeMaquina?: string | null;
   telefone?: string | null;
+  contatoAlternativo?: string | null;
   sala?: string | null;
 };
 
@@ -11,15 +12,18 @@ export function montarMensagemInicialChamado(
   p: MensagemInicialChamadoParams
 ): string {
   const desc = p.descricaoUsuario.trim() || "—";
-  return [
+  const linhas = [
     `Descrição do problema: ${desc}`,
     "",
     `Usuário: ${p.loginUsuario.trim()}`,
     `Máquina: ${p.nomeMaquina?.trim() || "—"}`,
     `Telefone: ${p.telefone?.trim() || "—"}`,
-    `Sala: ${p.sala?.trim() || "—"}`,
-    "",
-  ].join("\n");
+  ];
+  if (p.contatoAlternativo?.trim()) {
+    linhas.push(`Outro contato: ${p.contatoAlternativo.trim()}`);
+  }
+  linhas.push(`Sala: ${p.sala?.trim() || "—"}`, "");
+  return linhas.join("\n");
 }
 
 export function nomeMaquinaItemPatrimonio(item: {

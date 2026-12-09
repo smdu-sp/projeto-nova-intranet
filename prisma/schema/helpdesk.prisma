@@ -134,6 +134,8 @@ model HdChamado {
   solicitanteId    String
   abertoEmNomeDeId String?
   telefone         String?         @db.VarChar(30)
+  /// Contato alternativo informado pelo solicitante (ex.: celular pessoal em home office)
+  contatoAlternativo String?       @db.VarChar(120)
   unidadeId        String
   categoriaId      Int
   itemId           Int?

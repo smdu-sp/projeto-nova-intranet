@@ -303,7 +303,7 @@ Cada subseção abaixo descreve **o que o módulo faz**, **quem pode usá-lo** e
 
 ### 7.2 Help Desk
 
-**O que faz.** Central de atendimento de TI da SMUL: abertura e tramitação de chamados por área, conversa com anexos, encaminhamento entre equipes, envio à PRODAM, solicitações de acesso a sistemas (com autorização da chefia), cadastro de categorias/unidades, patrimônio, movimentações, baixas, termos e relatórios de tempo.
+**O que faz.** Central de atendimento de TI da SMUL: abertura e tramitação de chamados por área, conversa com anexos, encaminhamento entre equipes, encaminhamento a terceiros (ex.: PRODAM), solicitações de acesso a sistemas (com autorização da chefia), cadastro de categorias/unidades, patrimônio, movimentações, baixas, termos e relatórios de tempo.
 
 UI concentrada em `HdApp`; as rotas só escolhem a visão inicial. Código de regras: `lib/helpdesk/*`, `lib/permissoes.ts`.
 
@@ -312,7 +312,7 @@ UI concentrada em `HdApp`; as rotas só escolhem a visão inicial. Código de re
 | Papel | Pode |
 |---|---|
 | **USR** | Abrir chamado (próprio ou de colega); ver só os seus; confirmar ou recusar solução |
-| **TEC** | Atender, resolver, encaminhar, PRODAM, relatórios; não património |
+| **TEC** | Atender, resolver, encaminhar, encaminhar a terceiros, relatórios; não património |
 | **SUP** | Tudo do TEC + unidades, categorias, catálogo de acesso a sistemas e pontos focais |
 | **PAT** | Patrimônio, transferências, termos, inventário técnico; não atende chamado |
 | **DEV / ADM** | Tudo |
@@ -360,7 +360,7 @@ Regras:
   - Recusou → volta a `aberto`, limpa resolução e data.
 - **Fechamento automático:** ao listar chamados, todo `resolvido` com mais de 7 dias vira `fechado` (evento de fechamento automático).
 - **Encaminhar:** só staff; motivo obrigatório; origem ≠ destino; não encaminha `resolvido`/`fechado`. `areaOrigem` **nunca muda**; só `areaAtual`. Se o chamado estava em `prodam`, sai desse status ao encaminhar. Histórico em `HdChamadoEncaminhamento`.
-- **PRODAM:** só staff; motivo obrigatório; não envia chamado já encerrado nem o que já está em `prodam`. Motivo gravado com prefixo fixo (`lib/helpdesk/prodam.ts`). Relatórios descontam o tempo em PRODAM do tempo líquido de atendimento.
+- **Encaminhar a terceiros (ex.: PRODAM):** só staff; motivo obrigatório; não envia chamado já encerrado nem o que já está em `prodam`. Motivo gravado com prefixo fixo (`lib/helpdesk/prodam.ts`). Relatórios descontam o tempo em terceiros do tempo líquido de atendimento.
 
 Papéis no chamado: solicitante, técnico, observador, participante. Timeline (`HdChamadoEvento`) separada da conversa (`HdMensagem`: pública, interna, solução) e anexos.
 
@@ -804,7 +804,7 @@ Importação SIGPEG do mês → usuário com unidade EH (ou DGP) → gera PDF da
 **Entregue neste repositório**
 
 - Identidade (usuários, LDAP, papéis, catálogo de permissões).
-- Help Desk completo (cinco áreas, wizard, encaminhamento, PRODAM, acesso a sistemas com autorização tácita).
+- Help Desk completo (cinco áreas, wizard, encaminhamento, encaminhamento a terceiros, acesso a sistemas com autorização tácita).
 - Patrimônio, transferências, baixas e termos.
 - Inventário técnico com coleta e fila de buscas.
 - Reserva de salas e avaliação de limpeza.

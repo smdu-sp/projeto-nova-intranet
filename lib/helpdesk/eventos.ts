@@ -51,7 +51,7 @@ export function textoResolucao(nomeAutor: string): string {
 }
 
 export function textoStatusProdam(nomeAutor: string): string {
-  return `${nomeAutor} alterou o status para Aguardando PRODAM`;
+  return `${nomeAutor} alterou o status para Aguardando Terceiros`;
 }
 
 export function textoStatusAtendimento(nomeAutor: string): string {

@@ -122,6 +122,7 @@ export async function GET() {
             email: true,
             telefone: true,
             status: true,
+            hdSetor: true,
           },
         }),
         prisma.hdUnidade.findMany({
@@ -338,6 +339,10 @@ export async function POST(request: NextRequest) {
       : null;
     const telefone =
       typeof body.telefone === "string" ? body.telefone.trim() : undefined;
+    const contatoAlternativo =
+      typeof body.contatoAlternativo === "string"
+        ? body.contatoAlternativo.trim()
+        : undefined;
     const areaRaw =
       typeof body.areaAtual === "string" ? body.areaAtual.trim() : "";
     const areaAtual: TipoChamado = isTipoChamado(areaRaw)
@@ -459,6 +464,7 @@ export async function POST(request: NextRequest) {
       loginUsuario: solicitanteDb.login,
       nomeMaquina: item && item.tipo ? nomeMaquinaItemPatrimonio({ tipo: item.tipo, nomeRede: item.nomeRede }) : undefined,
       telefone,
+      contatoAlternativo,
       sala: unidade.sala,
     });
 
@@ -479,6 +485,7 @@ export async function POST(request: NextRequest) {
           solicitanteId: solicitanteUuid,
           abertoEmNomeDeId,
           telefone: telefone?.slice(0, 30) || null,
+          contatoAlternativo: contatoAlternativo?.slice(0, 120) || null,
           unidadeId,
           categoriaId,
           itemId: itemId && !Number.isNaN(itemId) ? itemId : null,

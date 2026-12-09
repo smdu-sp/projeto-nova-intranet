@@ -46,6 +46,7 @@ export async function getSessaoHelpdesk() {
       email: true,
       telefone: true,
       status: true,
+      hdSetor: true,
     },
   });
 

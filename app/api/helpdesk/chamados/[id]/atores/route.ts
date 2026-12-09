@@ -17,6 +17,8 @@ import {
   textoStatusAtendimento,
 } from "@/lib/helpdesk/eventos";
 import { getSessaoHelpdesk, isStaffPermissao } from "@/lib/helpdesk/session";
+import { usuarioPodeEditarAreaChamado } from "@/lib/helpdesk/setor-tecnico";
+import type { TipoChamado } from "@/lib/helpdesk/tipos-chamado";
 
 export async function PATCH(
   request: NextRequest,
@@ -53,6 +55,13 @@ export async function PATCH(
     });
     if (!atual) {
       return NextResponse.json({ error: "Chamado não encontrado" }, { status: 404 });
+    }
+
+    if (!usuarioPodeEditarAreaChamado(usuario.permissao, usuario.hdSetor as TipoChamado | null, atual.areaAtual as TipoChamado)) {
+      return NextResponse.json(
+        { error: "Chamado de outro setor — você só pode visualizar" },
+        { status: 403 }
+      );
     }
 
     if (atual.status === "fechado") {

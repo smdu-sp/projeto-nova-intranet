@@ -1,9 +1,11 @@
-export const PREFIXO_MOTIVO_PRODAM = "Motivo do envio para PRODAM:";
+export const PREFIXO_MOTIVO_TERCEIROS = "Motivo do envio para terceiros:";
+const PREFIXO_MOTIVO_PRODAM_LEGADO = "Motivo do envio para PRODAM:";
 
 export function textoMotivoProdam(motivo: string): string {
-  return `${PREFIXO_MOTIVO_PRODAM}\n${motivo.trim()}`;
+  return `${PREFIXO_MOTIVO_TERCEIROS}\n${motivo.trim()}`;
 }
 
 export function isMensagemMotivoProdam(texto: string): boolean {
-  return texto.trimStart().startsWith(PREFIXO_MOTIVO_PRODAM);
+  const t = texto.trimStart();
+  return t.startsWith(PREFIXO_MOTIVO_TERCEIROS) || t.startsWith(PREFIXO_MOTIVO_PRODAM_LEGADO);
 }

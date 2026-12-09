@@ -44,6 +44,10 @@ export interface Usuario {
   email: string;
   telefone?: string;
   statususer: 'Ativo' | 'Inativo';
+  /** Setor do Help Desk ao qual o técnico está vinculado (null/undefined = sem restrição) */
+  setor?: import('@/lib/helpdesk/tipos-chamado').TipoChamado;
+  /** true para ADM/DEV/SUP: podem editar chamados de qualquer setor */
+  semRestricaoSetor?: boolean;
 }
 
 export interface ChamadoEvento {
@@ -111,6 +115,8 @@ export interface Chamado {
   solicitante: number;
   abertoEmNomeDe?: number;
   telefone?: string;
+  /** Contato alternativo informado pelo solicitante (ex.: celular pessoal em home office) */
+  contatoAlternativo?: string;
   tecnicos: number[];
   observadores: number[];
   unidade: string;
@@ -194,7 +200,7 @@ export const STATUS_META: Record<StatusChamado, { label: string; cor: string; co
   atendimento: { label: "Em atendimento", cor: "#E56E14", corBg: "#FCE5D0", corText: "#7A3A0B" },
   aguardando:  { label: "Aguardando",     cor: "#EDBA94", corBg: "#FBEAD9", corText: "#6E4520" },
   aguardando_autorizacao: { label: "Aguardando autorização", cor: "#7B68C0", corBg: "#E8E2F7", corText: "#3D2A70" },
-  prodam:      { label: "Aguardando PRODAM", cor: "#9A68C0", corBg: "#EEE2F7", corText: "#4F2A70" },
+  prodam:      { label: "Aguardando Terceiros", cor: "#9A68C0", corBg: "#EEE2F7", corText: "#4F2A70" },
   resolvido:   { label: "Resolvido",      cor: "#0A328D", corBg: "#D9E1F4", corText: "#0A328D" },
   fechado:     { label: "Fechado",        cor: "#8A93A6", corBg: "#E8EAF0", corText: "#3D4658" },
 };

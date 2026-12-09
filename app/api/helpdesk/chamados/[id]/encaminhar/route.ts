@@ -11,6 +11,7 @@ import {
   mapChamadoApi,
 } from "@/lib/helpdesk/mappers";
 import { getSessaoHelpdesk } from "@/lib/helpdesk/session";
+import { usuarioPodeEditarAreaChamado } from "@/lib/helpdesk/setor-tecnico";
 import {
   isTipoChamado,
   labelTipoChamado,
@@ -82,6 +83,14 @@ export async function POST(
     }
 
     const areaDe = chamadoAtual.areaAtual as TipoChamado;
+
+    if (!usuarioPodeEditarAreaChamado(usuario.permissao, usuario.hdSetor as TipoChamado | null, areaDe)) {
+      return NextResponse.json(
+        { error: "Chamado de outro setor — você só pode visualizar" },
+        { status: 403 }
+      );
+    }
+
     if (areaDe === areaPara) {
       return NextResponse.json(
         { error: "O chamado já está nesta área" },

@@ -27,6 +27,7 @@ interface Answers {
   urgent: boolean;
   prioridadeLabel: PrioridadeLabel;
   itemManual: ItemPatrimonio | null;
+  contatoAlternativo: string;
 }
 
 type IconeOpcao = 'monitor' | 'phone' | 'key' | 'wifi' | 'wrench' | 'help';
@@ -78,6 +79,7 @@ function answersIniciais(area?: TipoChamado): Answers {
     urgent: false,
     prioridadeLabel: 'Normal',
     itemManual: null,
+    contatoAlternativo: '',
   };
 }
 
@@ -489,6 +491,7 @@ export function ViewNovoChamadoAssistente({
           solicitanteId: solicitante.id,
           abertoEmNomeDeId: answers.paraOutraPessoa ? usuarioLogadoId : null,
           telefone: solicitante.telefone || undefined,
+          contatoAlternativo: answers.contatoAlternativo.trim() || undefined,
           itemId: itemEscolhido?.idbem ?? null,
           areaAtual: areaFinal,
           observadorIds: answers.paraOutraPessoa ? [usuarioLogadoId] : [],
@@ -783,6 +786,19 @@ export function ViewNovoChamadoAssistente({
               <div style={{ marginTop: 6, background: '#F4F5F9', borderRadius: 8, padding: '14px 16px' }}>
                 <div style={{ fontSize: 11.5, fontWeight: 600, color: '#71717a', textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 6 }}>Resumo</div>
                 <p style={{ fontSize: 13.5, color: '#3f3f46', margin: 0, lineHeight: 1.5 }}>{gerarResumo(answers)}</p>
+              </div>
+              <div style={{ marginTop: 12 }}>
+                <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#3f3f46', marginBottom: 6 }}>
+                  Outro contato (opcional)
+                </label>
+                <input
+                  type="text"
+                  value={answers.contatoAlternativo}
+                  onChange={(e) => updateField('contatoAlternativo', e.target.value)}
+                  placeholder="Ex.: celular pessoal, caso esteja em home office"
+                  maxLength={120}
+                  style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1px solid #e4e4e7', fontSize: 13.5, color: '#18181b', outline: 'none', boxSizing: 'border-box' }}
+                />
               </div>
               {areaFinal === 'suporte_tecnico' && !computadorAuto && (
                 <div style={{ marginTop: 12, background: '#FCE5D0', borderRadius: 8, padding: '12px 14px' }}>

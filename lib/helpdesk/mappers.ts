@@ -1,6 +1,7 @@
 import type { Prisma } from "../../prisma/generated";
 import { extrairNotaAvaliacaoEvento } from "./eventos";
 import { mapPermissaoToPerfil } from "./session";
+import { permissaoSemRestricaoSetor } from "./setor-tecnico";
 
 type UsuarioRow = {
   id: string;
@@ -10,6 +11,7 @@ type UsuarioRow = {
   email: string;
   telefone: string | null;
   status: boolean;
+  hdSetor?: string | null;
 };
 
 export const chamadoInclude = {
@@ -80,6 +82,8 @@ export function mapUsuarioApi(u: UsuarioRow, uuidToNum: Map<string, number>) {
     email: u.email,
     telefone: u.telefone ?? undefined,
     statususer: u.status ? ("Ativo" as const) : ("Inativo" as const),
+    setor: u.hdSetor ?? undefined,
+    semRestricaoSetor: permissaoSemRestricaoSetor(u.permissao),
   };
 }
 
@@ -146,6 +150,7 @@ export function mapChamadoApi(
       ? uuidToNum.get(c.abertoEmNomeDeId)
       : undefined,
     telefone: c.telefone ?? undefined,
+    contatoAlternativo: c.contatoAlternativo ?? undefined,
     tecnicos: c.usuarios
       .filter((u) => u.papel === "tecnico")
       .map((u) => uuidToNum.get(u.usuarioId)!),
