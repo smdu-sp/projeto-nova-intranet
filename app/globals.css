@@ -36,6 +36,7 @@
 
 .dark {
   --background: oklch(0.141 0.005 285.823);
+  --background-secondary: oklch(0.141 0.005 285.823);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.141 0.005 285.823);
   --card-foreground: oklch(0.985 0 0);
@@ -54,14 +55,14 @@
   --border: oklch(0.274 0.006 286.033);
   --input: oklch(0.274 0.006 286.033);
   --ring: oklch(0.442 0.017 285.786);
-  --sidebar: oklch(0.343 0.161 261.7);
-  --sidebar-foreground: oklch(1 0 0);
-  --sidebar-primary: oklch(1 0 0);
-  --sidebar-primary-foreground: oklch(0.343 0.161 261.7);
-  --sidebar-accent: oklch(1 0 0 / 0.06);
-  --sidebar-accent-foreground: oklch(1 0 0);
+  --sidebar: oklch(0.19 0.006 286.033);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.48 0.13 261.7);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.274 0.006 286.033);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 0.12);
-  --sidebar-ring: oklch(1 0 0 / 0.3);
+  --sidebar-ring: oklch(0.442 0.017 285.786);
 }
 
 @layer base {

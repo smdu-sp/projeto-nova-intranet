@@ -47,11 +47,12 @@ export async function NavUser() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="w-full flex items-center gap-3 px-3 py-3 border-t border-white/10 hover:bg-white/10 transition-colors cursor-pointer"
-          title="Opções do usuário"
+          className="flex w-full cursor-pointer items-center gap-3 border-t border-white/10 px-3 py-3 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:h-12 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-2"
+          title={`Opções do usuário: ${nomeExibicao}`}
+          aria-label={`Opções do usuário: ${nomeExibicao}`}
         >
           <div
-            className="size-9 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white group-data-[collapsible=icon]:size-8"
             style={{
               background:
                 "linear-gradient(135deg, #E56E14 0%, #EDBA94 50%, #5CC9BD 100%)",
@@ -59,7 +60,7 @@ export async function NavUser() {
           >
             {iniciais(nomeExibicao)}
           </div>
-          <div className="flex-1 min-w-0 text-left">
+          <div className="min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
             <div className="text-sm font-semibold text-white truncate leading-tight">
               {reduzNome(nomeExibicao)}
             </div>
@@ -67,7 +68,7 @@ export async function NavUser() {
               {labelPermissao(permissao)}
             </div>
           </div>
-          <Settings className="size-4 text-white/60 shrink-0" />
+          <Settings className="size-4 shrink-0 text-white/60 group-data-[collapsible=icon]:hidden" />
         </button>
       </DropdownMenuTrigger>
 
