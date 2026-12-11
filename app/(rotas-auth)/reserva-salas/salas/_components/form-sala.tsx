@@ -102,6 +102,13 @@ function filtrarItens(
     .filter((x) => x.nome.length > 0 && x.quantidade > 0);
 }
 
+function gerarChaveLinha(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 function linhasRelevantes(linhas: LayoutFotoLinha[]) {
   return linhas.filter((r) => r.descricao.trim() || r.file || r.imagemUrl);
 }
@@ -299,7 +306,7 @@ export default function FormSala({
     setLayoutFotosLocal((prev) => [
       ...prev,
       {
-        key: crypto.randomUUID(),
+        key: gerarChaveLinha(),
         descricao: "",
         imagemUrl: null,
         file: null,
