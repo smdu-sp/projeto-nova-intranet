@@ -5,20 +5,21 @@ import type { ItemPatrimonio } from "../../_types";
 import { MESES_PT } from "@/lib/helpdesk/termos-types";
 
 const CARD: React.CSSProperties = {
-  background: "#fff",
-  border: "1px solid #E8EBF1",
+  background: "var(--card)",
+  color: "var(--card-foreground)",
+  border: "1px solid var(--border)",
   borderRadius: 14,
   boxShadow: "0 1px 3px rgba(20,30,55,0.04)",
   padding: 20,
 };
 
 const INPUT: React.CSSProperties = {
-  border: "1px solid #E8EBF1",
+  border: "1px solid var(--input)",
   borderRadius: 10,
   padding: "8px 12px",
   fontSize: 14,
-  color: "#1B2336",
-  background: "#fff",
+  color: "var(--foreground)",
+  background: "var(--background)",
   outline: "none",
   width: "100%",
 };
@@ -31,8 +32,8 @@ const LABEL: React.CSSProperties = {
 };
 
 const BTN_PRIMARY: React.CSSProperties = {
-  background: "#0A328D",
-  color: "#fff",
+  background: "var(--primary)",
+  color: "var(--primary-foreground)",
   border: "none",
   borderRadius: 10,
   padding: "8px 18px",
@@ -43,8 +44,8 @@ const BTN_PRIMARY: React.CSSProperties = {
 
 const BTN_GHOST: React.CSSProperties = {
   background: "transparent",
-  color: "#4A5468",
-  border: "1px solid #E8EBF1",
+  color: "var(--foreground)",
+  border: "1px solid var(--border)",
   borderRadius: 10,
   padding: "8px 16px",
   fontWeight: 500,
@@ -167,7 +168,7 @@ function BuscadorBens({
       {busca.trim() && filtrados.length > 0 && (
         <div
           style={{
-            border: "1px solid #E8EBF1",
+            border: "1px solid var(--border)",
             borderRadius: 10,
             maxHeight: 200,
             overflowY: "auto",
@@ -184,16 +185,16 @@ function BuscadorBens({
                 textAlign: "left",
                 padding: "10px 14px",
                 border: "none",
-                borderBottom: "1px solid #F2F4F8",
-                background: "#fff",
+                borderBottom: "1px solid var(--border)",
+                background: "var(--card)",
                 cursor: "pointer",
                 fontSize: 13,
               }}
             >
-              <strong style={{ color: "#0A328D" }}>{i.patrimonio}</strong>
-              <span style={{ color: "#4A5468" }}> — {i.descsbpm}</span>
+              <strong style={{ color: "var(--primary)" }}>{i.patrimonio}</strong>
+              <span style={{ color: "var(--foreground)" }}> — {i.descsbpm}</span>
               {i.marca && (
-                <span style={{ color: "#7A8499", fontSize: 12 }}>
+                <span style={{ color: "var(--muted-foreground)", fontSize: 12 }}>
                   {" "}
                   · {i.marca} {i.modelo}
                 </span>
@@ -203,10 +204,10 @@ function BuscadorBens({
         </div>
       )}
       {selecionados.length > 0 && (
-        <div style={{ border: "1px solid #E8EBF1", borderRadius: 10, overflow: "hidden" }}>
+        <div style={{ border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
-              <tr style={{ background: "#FAFBFD" }}>
+              <tr style={{ background: "var(--muted)" }}>
                 <th style={{ padding: 8, textAlign: "left" }}>Patrimônio</th>
                 <th style={{ padding: 8, textAlign: "left" }}>Descrição</th>
                 {showServiceTag && (
@@ -220,8 +221,8 @@ function BuscadorBens({
             </thead>
             <tbody>
               {selecionados.map((b) => (
-                <tr key={b.patrimonio} style={{ borderTop: "1px solid #F2F4F8" }}>
-                  <td style={{ padding: 8, fontWeight: 700, color: "#0A328D" }}>
+                <tr key={b.patrimonio} style={{ borderTop: "1px solid var(--border)" }}>
+                  <td style={{ padding: 8, fontWeight: 700, color: "var(--primary)" }}>
                     {b.patrimonio}
                   </td>
                   <td style={{ padding: 8 }}>{b.descricao}</td>
@@ -314,7 +315,7 @@ function BuscadorBemUnico({
       {filtrados.length > 0 && (
         <div
           style={{
-            border: "1px solid #E8EBF1",
+            border: "1px solid var(--border)",
             borderRadius: 10,
             marginTop: 4,
             maxHeight: 180,
@@ -335,13 +336,13 @@ function BuscadorBemUnico({
                 textAlign: "left",
                 padding: "9px 14px",
                 border: "none",
-                borderBottom: "1px solid #F2F4F8",
-                background: "#fff",
+                borderBottom: "1px solid var(--border)",
+                background: "var(--card)",
                 cursor: "pointer",
                 fontSize: 13,
               }}
             >
-              <strong style={{ color: "#0A328D" }}>{i.patrimonio}</strong>
+              <strong style={{ color: "var(--primary)" }}>{i.patrimonio}</strong>
               <span> — {i.descsbpm}</span>
             </button>
           ))}
@@ -389,7 +390,7 @@ function BuscadorUsuario({
       {resultados.length > 0 && (
         <div
           style={{
-            border: "1px solid #E8EBF1",
+            border: "1px solid var(--border)",
             borderRadius: 10,
             marginTop: 4,
             maxHeight: 160,
@@ -410,13 +411,13 @@ function BuscadorUsuario({
                 textAlign: "left",
                 padding: "9px 14px",
                 border: "none",
-                borderBottom: "1px solid #F2F4F8",
-                background: "#fff",
+                borderBottom: "1px solid var(--border)",
+                background: "var(--card)",
                 cursor: "pointer",
                 fontSize: 13,
               }}
             >
-              {u.nome} <span style={{ color: "#7A8499" }}>({u.login})</span>
+              {u.nome} <span style={{ color: "var(--muted-foreground)" }}>({u.login})</span>
             </button>
           ))}
         </div>
@@ -521,7 +522,7 @@ function FormEntrega({ itens }: { itens: ItemPatrimonio[] }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <p style={{ fontSize: 13, color: "#7A8499", margin: 0 }}>
+      <p style={{ fontSize: 13, color: "var(--muted-foreground)", margin: 0 }}>
         Termo de entrega e recebimento de bens patrimoniais entre unidades.
       </p>
       <BuscadorBens
@@ -627,7 +628,7 @@ function FormOficio({ itens }: { itens: ItemPatrimonio[] }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <p style={{ fontSize: 13, color: "#7A8499", margin: 0 }}>
+      <p style={{ fontSize: 13, color: "var(--muted-foreground)", margin: 0 }}>
         Ofício de retirada de equipamento das dependências do condomínio.
       </p>
       <Grid2>
@@ -780,7 +781,7 @@ function FormResponsabilidade({ itens }: { itens: ItemPatrimonio[] }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      <p style={{ fontSize: 13, color: "#7A8499", margin: 0 }}>
+      <p style={{ fontSize: 13, color: "var(--muted-foreground)", margin: 0 }}>
         Termo de responsabilidade por empréstimo de equipamento.
       </p>
       <BuscadorUsuario onSelect={selecionarUsuario} />
@@ -900,10 +901,10 @@ export function ViewTermos({ itensPatrimonio }: ViewTermosProps) {
 
   return (
     <div style={{ padding: 24, maxWidth: 900 }}>
-      <h1 style={{ fontSize: 22, fontWeight: 800, color: "#1B2336", margin: "0 0 8px" }}>
+      <h1 style={{ fontSize: 22, fontWeight: 800, color: "var(--foreground)", margin: "0 0 8px" }}>
         Termos Patrimoniais
       </h1>
-      <p style={{ fontSize: 13, color: "#7A8499", margin: "0 0 24px" }}>
+      <p style={{ fontSize: 13, color: "var(--muted-foreground)", margin: "0 0 24px" }}>
         Preencha os campos e gere documentos Word ou PDF com base nos modelos do setor de patrimônio.
       </p>
 
