@@ -13,17 +13,7 @@ export const mockPosts: IntranetPost[] = [
     type: "comunicado",
     text: "Ja conferiu se o seu cadastro esta atualizado? Atualize seus dados de contato no portal do servidor para mantermos uma comunicacao assertiva. E simples e rapido!",
     image: bannerComunicado,
-    likes: 34,
-    likedByMe: false,
-    comments: [
-      {
-        id: 1,
-        author: "Sandra Maria Coelho Cruz",
-        text: "Feito! Muito importante essa atualizacao.",
-        initials: "SC",
-        avatarColor: "#8B5CB0",
-      },
-    ],
+    reactions: { like: 34, love: 0, genius: 0 },
   },
   {
     id: 2,
@@ -33,9 +23,8 @@ export const mockPosts: IntranetPost[] = [
     type: "kudos",
     text: "Quero reconhecer o time da CASE pelo excelente trabalho na migracao do sistema de licenciamento este mes. Dedicacao exemplar!",
     image: null,
-    likes: 21,
-    likedByMe: true,
-    comments: [],
+    reactions: { like: 21, love: 0, genius: 0 },
+    myReaction: "like",
   },
   {
     id: 3,
@@ -45,9 +34,7 @@ export const mockPosts: IntranetPost[] = [
     type: "comum",
     text: "Papo Urbano deste mes: uma releitura visual da regiao central de Sao Paulo. Confira a materia completa na aba Comunicados.",
     image: newsPhoto1,
-    likes: 12,
-    likedByMe: false,
-    comments: [],
+    reactions: { like: 12, love: 0, genius: 0 },
   },
   {
     id: 4,
@@ -57,9 +44,7 @@ export const mockPosts: IntranetPost[] = [
     type: "vaga",
     text: "Estamos com uma vaga interna aberta na Coordenadoria de Licenciamento para analista pleno. Interessados podem procurar a DSIGP ate sexta-feira.",
     image: null,
-    likes: 8,
-    likedByMe: false,
-    comments: [],
+    reactions: { like: 8, love: 0, genius: 0 },
   },
   {
     id: 5,
@@ -69,8 +54,6 @@ export const mockPosts: IntranetPost[] = [
     type: "conquista",
     text: "Celebramos 3 anos do GeoSampa 2.0 no ar, com mais de 40 mil acessos mensais. Obrigado a todos que tornaram esse projeto possivel!",
     image: null,
-    likes: 45,
-    likedByMe: false,
-    comments: [],
+    reactions: { like: 45, love: 0, genius: 0 },
   },
 ];

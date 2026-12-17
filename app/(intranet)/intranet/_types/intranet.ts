@@ -58,13 +58,11 @@ export type IntranetPublicationType =
   | "kudos"
   | "vaga";
 
-export interface IntranetPostComment {
-  id: IntranetEntityId;
-  author: string;
-  text: string;
-  initials?: string;
-  avatarColor?: string;
-}
+export type IntranetPostImageSize = "small" | "medium" | "large";
+
+export type IntranetReaction = "like" | "love" | "genius";
+
+export type IntranetReactionCounts = Record<IntranetReaction, number>;
 
 export interface IntranetPost {
   id: IntranetEntityId;
@@ -74,7 +72,8 @@ export interface IntranetPost {
   type: IntranetPublicationType;
   text: string;
   image?: string | { src: string; height: number; width: number } | null;
-  likes: number;
-  likedByMe?: boolean;
-  comments?: IntranetPostComment[];
+  imageSize?: IntranetPostImageSize;
+  reactions: IntranetReactionCounts;
+  myReaction?: IntranetReaction;
+  isOwnPost?: boolean;
 }
